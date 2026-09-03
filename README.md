@@ -3,7 +3,7 @@
 Sequential behavioral-shift detection for conversational AI: CUSUM over
 per-user embedding residuals.
 
-**Formerly published as BehaviorGuard.**
+**Formerly named BehaviorGuard.**
 
 [![CI](https://github.com/Va11eyard/turnshift/actions/workflows/ci.yml/badge.svg)](https://github.com/Va11eyard/turnshift/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
