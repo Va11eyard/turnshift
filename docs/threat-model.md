@@ -5,7 +5,7 @@ Source: paper §Problem Formulation (`paper/behaviorguard.tex`), plus
 
 ## What is in scope
 
-TurnShift (software; paper title still *BehaviorGuard*) considers an adversary
+TurnShift considers an adversary
 who has compromised a legitimate user account (account takeover, ATO) **or** who
 pursues unauthorized access through a multi-turn social-engineering or
 prompt-injection dialogue within an established session.

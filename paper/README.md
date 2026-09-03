@@ -1,9 +1,9 @@
 # Paper
 
-`behaviorguard.tex` is the LaTeX source for the arXiv submission (paper title
-unchanged; the software package is now TurnShift):
+`behaviorguard.tex` is the LaTeX source for the arXiv submission (the source
+filename predates the BehaviorGuard → TurnShift rename):
 
-> **BehaviorGuard: Context-Aware Anomaly Detection in Conversational AI via Behavioral User Profiling**
+> **TurnShift: Context-Aware Anomaly Detection in Conversational AI via Behavioral User Profiling**
 > Dinmukhammed Mynzhassar — Independent Research, February 2026
 > arXiv: cs.CR (primary), cs.CL, cs.LG
 

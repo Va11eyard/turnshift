@@ -127,12 +127,10 @@ turnshift version
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff). The software name is TurnShift; the paper
-title remains *BehaviorGuard: Context-Aware Anomaly Detection in Conversational
-AI via Behavioral User Profiling*.
+See [`CITATION.cff`](CITATION.cff).
 
 ```
-Mynzhassar, Dinmukhammed (2026). BehaviorGuard: Context-Aware Anomaly Detection
+Mynzhassar, Dinmukhammed (2026). TurnShift: Context-Aware Anomaly Detection
 in Conversational AI via Behavioral User Profiling.
 ```
 
