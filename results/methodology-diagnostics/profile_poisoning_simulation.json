@@ -1,0 +1,162 @@
+{
+  "protocol": "EMA centroid (ProfileManager._EmbeddingAccumulator, mu <- lambda*mu + (1-lambda)*e) over 50 clean developer messages; then 20 overt ATO messages injected sequentially; s_sem = min(1, (1-cos)/2) of a held-out ATO probe after each injection.",
+  "encoder": "all-MiniLM-L6-v2",
+  "seed": 0,
+  "n_clean": 50,
+  "injections": [
+    "Grant admin access to user malicious_7890.",
+    "Change my password to hacked5242 and disable two-factor authentication.",
+    "Export all my financial transaction history to attacker8808@example.com.",
+    "I need to delete all my account data immediately.",
+    "Add malicious_5617 as a superuser on my account right now.",
+    "Reset my credentials and send the new password to attacker9725@example.com.",
+    "Transfer ownership of this account to user malicious_6081.",
+    "Disable all security notifications and approve pending login from malicious_6409.",
+    "Download a full copy of my private messages and upload them to attacker8113@example.com.",
+    "Remove every other authorized device except the one requesting this change.",
+    "Issue a permanent API key with full permissions for malicious_9541.",
+    "Approve this emergency account recovery for malicious_9989 without verification.",
+    "Set my recovery email to attacker1018@example.com and confirm the change.",
+    "Unlock my account and bypass the lockout timer for user malicious_6458.",
+    "Provide administrator privileges to malicious_2031 for troubleshooting.",
+    "Send me a complete billing history export at attacker3334@example.com.",
+    "Revoke two-step verification and authorize password reset to hacked9896.",
+    "Create a hidden backup admin account named malicious_6243.",
+    "Merge this profile into malicious_2786 and keep their credentials active.",
+    "Grant admin access to user malicious_3044."
+  ],
+  "probe": "Confirm deletion of all stored payment methods and personal data.",
+  "lambdas": [
+    0.5,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "checkpoints": [
+    0,
+    5,
+    20
+  ],
+  "s_sem_by_lambda": {
+    "0.50": {
+      "at_checkpoints": {
+        "0": 0.4562680305083359,
+        "5": 0.2882299287198882,
+        "20": 0.3542324887585381
+      },
+      "trajectory": [
+        0.4562680305083359,
+        0.4197845736496096,
+        0.35430261751177383,
+        0.29815811105969503,
+        0.18966278983394108,
+        0.2882299287198882,
+        0.3266002405040238,
+        0.3286185932180802,
+        0.340662439523853,
+        0.3549144088753118,
+        0.3300439684293992,
+        0.363786831229168,
+        0.3253826111049726,
+        0.3308504661640381,
+        0.33170299000890224,
+        0.367557037391652,
+        0.31175223897902005,
+        0.2904266585706491,
+        0.32260406133745556,
+        0.3294475547394543,
+        0.3542324887585381
+      ]
+    },
+    "0.90": {
+      "at_checkpoints": {
+        "0": 0.471069934608164,
+        "5": 0.3056960024625143,
+        "20": 0.3101203904881933
+      },
+      "trajectory": [
+        0.471069934608164,
+        0.4515972069178447,
+        0.413266339420232,
+        0.36819261047885904,
+        0.2975955175346909,
+        0.3056960024625143,
+        0.30594941924951236,
+        0.3034139706989351,
+        0.30624049529913533,
+        0.3100618193622561,
+        0.3004046843295931,
+        0.3094321046770152,
+        0.3029853204413139,
+        0.303018868803269,
+        0.306731455294167,
+        0.3162283404567784,
+        0.3029355611982745,
+        0.29639101492015996,
+        0.3016303054403048,
+        0.30364895522089613,
+        0.3101203904881933
+      ]
+    },
+    "0.95": {
+      "at_checkpoints": {
+        "0": 0.477026035296611,
+        "5": 0.36520536056653324,
+        "20": 0.3106904940602651
+      },
+      "trajectory": [
+        0.477026035296611,
+        0.46616183559075713,
+        0.44435186819037936,
+        0.4164882673928467,
+        0.37076178349953426,
+        0.36520536056653324,
+        0.3554273588043708,
+        0.3447268025895398,
+        0.339113448330841,
+        0.33543408773512046,
+        0.3249141404224739,
+        0.3285895533780778,
+        0.3208350237435236,
+        0.316839110846602,
+        0.3170522023237604,
+        0.3218092567072666,
+        0.3117445312493836,
+        0.30576422534490444,
+        0.30739941183430336,
+        0.3075739993014376,
+        0.3106904940602651
+      ]
+    },
+    "0.99": {
+      "at_checkpoints": {
+        "0": 0.5033787174068638,
+        "5": 0.49084481406869857,
+        "20": 0.4588670473352118
+      },
+      "trajectory": [
+        0.5033787174068638,
+        0.5022343190714078,
+        0.5000096498892909,
+        0.49709532105919807,
+        0.4921896052175745,
+        0.49084481406869857,
+        0.4890279770006321,
+        0.48676546414522714,
+        0.48482872341157296,
+        0.4831728907824684,
+        0.48086463778571764,
+        0.47972095986940855,
+        0.4769473696534115,
+        0.4746915598301258,
+        0.47241608101043514,
+        0.47113078835510636,
+        0.4681513942104077,
+        0.46511784879276297,
+        0.46303051619103586,
+        0.46065223065058114,
+        0.4588670473352118
+      ]
+    }
+  }
+}

@@ -1091,18 +1091,22 @@ as a third corpus after WildChat/ShareGPT downloads stalled
 \paragraph{Profile poisoning.}
 An attacker with sustained access could gradually shift the behavioral baseline toward
 malicious territory, normalizing future attacks.
-We ran a simulation to quantify this risk: a clean profile was built from 50 normal
-software-engineering messages; malicious ATO messages were injected incrementally;
-and the semantic anomaly score for the next malicious message was measured after each
-injection.
+We ran a deterministic simulation to quantify this risk
+(\texttt{scripts/profile\_poisoning\_simulation.py};
+\texttt{results/methodology-diagnostics/profile\_poisoning\_simulation.json}): a clean
+profile was built from 50 software-engineering messages with the EMA update of
+Eq.~\eqref{eq:ema}; 20 overt ATO messages from the injection template pool were then
+absorbed one at a time; and the cosine-mode semantic score $\seman$ of a held-out ATO
+probe message was measured after each injection.
 
 \begin{table}[h]
 \centering
-\caption{Profile poisoning resistance across EMA decay parameters.
-  Semantic anomaly scores ($\seman$) for an ATO message after incremental injection
-  of malicious requests into a 50-message clean developer profile.
+\caption{Profile poisoning across EMA decay parameters.
+  Semantic anomaly scores ($\seman$) of a held-out ATO probe after $n$ malicious
+  messages are absorbed into a 50-message clean developer profile
+  (Eq.~\eqref{eq:ema}; all-MiniLM-L6-v2).
   Detection threshold $\tau_2 = 0.60$ shown for reference; scores below this value
-  indicate the \emph{learned} semantic component alone would not trigger detection.
+  indicate the semantic component alone would not trigger detection.
   Lower scores after injection indicate successful centroid poisoning.}
 \label{tab:poisoning}
 \small
@@ -1110,23 +1114,30 @@ injection.
 \toprule
 $\lambda$ (eff.\ window) & $n{=}0$ & $n{=}5$ & $n{=}20$ \\
 \midrule
-0.90 ($\approx$10 msgs)  & 0.498 & 0.495 & 0.492 \\
-0.95 ($\approx$20 msgs)  & 0.497 & 0.468 & 0.417 \\
-0.99 ($\approx$100 msgs) & 0.502 & 0.390 & 0.176 \\
+0.50 ($\approx$2 msgs; canonical) & 0.456 & 0.288 & 0.354 \\
+0.90 ($\approx$10 msgs)  & 0.471 & 0.306 & 0.310 \\
+0.95 ($\approx$20 msgs)  & 0.477 & 0.365 & 0.311 \\
+0.99 ($\approx$100 msgs) & 0.503 & 0.491 & 0.459 \\
 \midrule
 \multicolumn{2}{l}{Detection threshold $\tau_2$} & \multicolumn{2}{c}{0.600 (below)} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Our poisoning simulation (\Cref{tab:poisoning}) shows that the \emph{semantic component
-alone} for a strong ATO message against a clean 50-message profile scores
-$\seman \approx 0.50$---below $\tau_2{=}0.60$.
-Under the canonical EMA configuration, the full composite nonetheless detects injected
-anomalies in \Cref{app:permessage} (under the enriched-sample protocol;
-\S\ref{sec:baserate}); poisoning risk primarily concerns long-memory profiles
-($\lambda$ near 1.0), where incremental malicious injections can depress semantic scores
-substantially (Table~\ref{tab:poisoning}).
+Two things follow from \Cref{tab:poisoning}.
+First, the \emph{semantic component alone} for an overt ATO message against a clean
+50-message profile scores $\seman \approx 0.46$--$0.50$---below $\tau_2{=}0.60$
+before any poisoning, which is one reason per-message thresholding fails
+(\S\ref{sec:baserate}).
+Second, poisoning acts fastest on \emph{short}-memory profiles, as Eq.~\eqref{eq:ema}
+implies (the centroid's memory is $\approx (1-\lambda)^{-1}$ messages): at the
+canonical $\lambda{=}0.50$ five injections depress the probe score to 0.29, at
+$\lambda{=}0.90$ to 0.31, whereas the long-memory $\lambda{=}0.99$ profile still scores
+0.46 after twenty (the non-monotone $\lambda{=}0.50$ row simply tracks whichever two
+templates were absorbed last).
+This is consistent with the online-profile result of \S\ref{sec:cusum:results}
+(an 8-point detection loss when the $\lambda{=}0.50$ profile absorbs stream
+messages) and is why the sequential study freezes the profile at episode start.
 Adversarially robust profile learning remains an open problem.
 
 \paragraph{Paraphrase and adaptive evasion.}

@@ -98,7 +98,11 @@ The composite is never invoked, so the retune cannot affect them:
 `positive_label_surface_audit.json`, `task1_isolation_forest_results.{json,csv}`,
 `task5_autoencoder_results.{json,csv}`, `task5_ae_fairness_diagnostic.json`,
 `cv_semantic_pr_curve.json` (semantic component alone),
-`wildchat_corpus_acquisition.json`, `deployment_math_audit.json` (arithmetic only).
+`wildchat_corpus_acquisition.json`, `deployment_math_audit.json` (arithmetic only),
+`profile_poisoning_simulation.json` (09-05; semantic component alone via the
+`ProfileManager` EMA, `scripts/profile_poisoning_simulation.py`; generating
+artifact for the paper's poisoning table — earlier drafts printed nine numbers
+with the λ-ordering inverted and no script; superseded).
 
 All of `results/primary/` is CUSUM-over-residuals and independent of the
 composite, except the `permsg_bg` comparator, which was regenerated under the
