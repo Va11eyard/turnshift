@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use TurnShift in your research, please cite it as below."
 type: software
-title: "TurnShift: sequential behavioral-shift detection in conversational AI"
+title: "TurnShift: Sequential Detection of Mid-Conversation Author Substitution via Behavioral User Profiling"
 abstract: >
   TurnShift (formerly BehaviorGuard) detects mid-conversation author
   substitution by accumulating per-user embedding residuals with CUSUM.
@@ -29,7 +29,7 @@ preferred-citation:
     - family-names: "Mynzhassar"
       given-names: "Dinmukhammed"
   title: >
-    TurnShift: Context-Aware Anomaly Detection in Conversational AI
+    TurnShift: Sequential Detection of Mid-Conversation Author Substitution
     via Behavioral User Profiling
   year: 2026
   url: "https://arxiv.org/abs/[arxiv-id]"

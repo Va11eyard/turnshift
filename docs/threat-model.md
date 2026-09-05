@@ -1,6 +1,6 @@
 # Threat model
 
-Source: paper §Problem Formulation (`paper/behaviorguard.tex`), plus
+Source: paper §Problem Formulation (`paper/turnshift.tex`), plus
 `datasets/README.md` for corpus scope. This is a restatement, not a new claim.
 
 ## What is in scope

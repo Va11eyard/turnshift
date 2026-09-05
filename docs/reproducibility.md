@@ -1,7 +1,7 @@
 # Reproducing Paper Results
 
 This document gives exact steps to reproduce the evaluation results reported in
-`paper/behaviorguard.tex`.
+`paper/turnshift.tex`.
 
 ---
 

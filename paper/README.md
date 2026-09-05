@@ -1,9 +1,8 @@
 # Paper
 
-`behaviorguard.tex` is the LaTeX source for the arXiv submission (the source
-filename predates the BehaviorGuard → TurnShift rename):
+`turnshift.tex` is the LaTeX source for the arXiv submission:
 
-> **TurnShift: Context-Aware Anomaly Detection in Conversational AI via Behavioral User Profiling**
+> **TurnShift: Sequential Detection of Mid-Conversation Author Substitution via Behavioral User Profiling**
 > Dinmukhammed Mynzhassar — Independent Research, February 2026
 > arXiv: cs.CR (primary), cs.CL, cs.LG
 
@@ -11,16 +10,17 @@ filename predates the BehaviorGuard → TurnShift rename):
 
 ## Compiling
 
-The paper uses a **manual bibliography** (`\thebibliography`), so only `pdflatex` is
-needed — no BibTeX or Biber run required.
+The paper uses a **manual bibliography** (`\thebibliography`), so no BibTeX or
+Biber run is required. The PDF is built with [Tectonic](https://tectonic-typesetting.github.io/),
+which fetches the required packages on first run and handles the re-runs needed
+to resolve cross-references:
 
 ```bash
 cd paper
-pdflatex behaviorguard.tex
-pdflatex behaviorguard.tex   # second pass resolves cross-references
+tectonic turnshift.tex
 ```
 
-Two passes are sufficient. The output is `behaviorguard.pdf`.
+The output is `turnshift.pdf`.
 
 ---
 

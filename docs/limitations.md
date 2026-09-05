@@ -1,7 +1,7 @@
 # Limitations
 
 Sources: paper §`sec:cusum:limitations` and §`sec:limitations`
-(`paper/behaviorguard.tex`). All items below are already documented there.
+(`paper/turnshift.tex`). All items below are already documented there.
 They are not softened here.
 
 ## Sequential study (primary claim)

@@ -130,8 +130,8 @@ turnshift version
 See [`CITATION.cff`](CITATION.cff).
 
 ```
-Mynzhassar, Dinmukhammed (2026). TurnShift: Context-Aware Anomaly Detection
-in Conversational AI via Behavioral User Profiling.
+Mynzhassar, Dinmukhammed (2026). TurnShift: Sequential Detection of
+Mid-Conversation Author Substitution via Behavioral User Profiling.
 ```
 
 ## License
