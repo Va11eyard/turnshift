@@ -12,7 +12,7 @@ authors:
   - family-names: "Mynzhassar"
     given-names: "Dinmukhammed"
 version: "1.0.0"
-date-released: "2026-02-19"
+date-released: "2026-09-05"
 license: MIT
 repository-code: "https://github.com/Va11eyard/turnshift"
 keywords:
@@ -32,4 +32,4 @@ preferred-citation:
     TurnShift: Sequential Detection of Mid-Conversation Author Substitution
     via Behavioral User Profiling
   year: 2026
-  url: "https://arxiv.org/abs/[arxiv-id]"
+  url: "https://github.com/Va11eyard/turnshift"
