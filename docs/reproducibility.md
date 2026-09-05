@@ -83,7 +83,11 @@ python evaluate.py --max-users 20
 
 # Paper's realistic-prevalence holdout (Sec. "Re-Evaluation at Realistic
 # Prevalence"): corrected PersonaChat, 80/20 tail of ALL 5,000 users =
-# 10,165 messages / 29 positives / 0.29%. Scores it at tau=0.60:
+# 10,165 messages / 29 positives / 0.29%. Legacy weights 0.4/0.35/0.25,
+# linguistic on (the Table V configuration) -> F1 0.008 / FPR 31.1% at tau=0.60,
+# plus the linguistic-excluded arm and a tau sweep:
+python scripts/legacy_composite_realistic_prevalence.py
+#   -> results/methodology-diagnostics/legacy_composite_realistic_prevalence.json
 python scripts/sling_exclusion_holdout_eval.py
 #   -> results/methodology-diagnostics/sling_exclusion_holdout_eval.json
 # Bootstrap / Clopper-Pearson CIs on the same holdout:
@@ -93,12 +97,12 @@ python scripts/compute_sling_fix_confidence_intervals.py
 #   -> results/methodology-diagnostics/sling_fix_confidence_intervals.json
 ```
 
-The committed diagnostic JSONs are snapshots of the scorer at the time the s_ling
-audit was run (with-s_ling F1 0.0036 vs without 0.32 [0.14, 0.47]). Re-running
-them with the current scorer reproduces the holdout (10,165 / 29) but not those
-metric values: s_ling has since been removed, so both arms coincide, and the
-without-s_ling point estimate moves to F1 0.348 / AUC 0.953. This is the same
-per-message scorer drift noted for the `permsg_bg` baseline row.
+These scripts pin the legacy composite weights (`LEGACY_MEDIUM_WEIGHTS`), so the
+linguistic-excluded arm reproduces its committed values exactly (F1 0.32, AUC
+0.917). The with-linguistic arm additionally depends on linguistic proxies that
+changed on 2026-07-22: the 2026-07-03 audit snapshot recorded F1 0.0036 / FPR
+10.6%, while HEAD gives F1 0.008 / FPR 31.1% (the paper cites the HEAD value).
+See `results/methodology-diagnostics/README.md` for the file-by-file classification.
 
 ```bash
 

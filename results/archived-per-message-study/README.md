@@ -13,7 +13,9 @@ NOT reflect realistic-prevalence performance — see
 Background: the Table III protocol evaluates on a 20-user sample with ~48%
 positive prevalence. At the realistic prevalence of the full corrected holdout
 (10,165 messages, 29 positives, 0.29%), the same fixed-threshold configuration
-collapses (F1 = 0.0059). Fixed-threshold F1/precision measured on
+collapses (F1 = 0.008, FPR 31.1%;
+`results/methodology-diagnostics/legacy_composite_realistic_prevalence.json`).
+Fixed-threshold F1/precision measured on
 positive-enriched samples do not generalize to realistic base rates.
 
 The anomaly-first user sampling that produced this artifact has since been

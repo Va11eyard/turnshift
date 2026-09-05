@@ -84,12 +84,12 @@ to be read last.
 - **Text-only.** No voice, keystroke timing, or device fingerprinting.
 - **Not a per-message F1 claim.** An earlier protocol on positive-enriched
   samples (~48% prevalence) reported F1 0.693 / 0.794 / 0.642. At realistic
-  prevalence (0.29% on PersonaChat) the same config is F1 = 0.0059 with a
-  90.5% false-positive rate. That study is archived in
+  prevalence (0.29% on PersonaChat) the same config is F1 = 0.008 with a
+  31.1% false-positive rate. That study is archived in
   [`results/archived-per-message-study/`](results/archived-per-message-study/README.md).
   `evaluate.py` runs the per-message pipeline on the corrected data's 750-user
   test split; the 10,165-message / 29-positive realistic-prevalence holdout is
-  reproduced by `scripts/sling_exclusion_holdout_eval.py` (see
+  reproduced by `scripts/legacy_composite_realistic_prevalence.py` (see
   [`docs/reproducibility.md`](docs/reproducibility.md)).
 
 ## Documentation

@@ -15,7 +15,8 @@ PersonaChat / Blended Skill Talk / Anthropic HH.
 
 Re-evaluated at the full holdout's realistic prevalence (0.29% on PersonaChat;
 10,165 messages, 29 positives), the identical configuration collapses to
-**F1 = 0.0059** with a **90.5% false-positive rate**.
+**F1 = 0.008** (precision 0.004, recall 0.45) with a **31.1% false-positive rate**
+(`scripts/legacy_composite_realistic_prevalence.py`).
 
 Those numbers are retained only as a diagnosed evaluation-methodology artifact
 in `results/archived-per-message-study/`. They are **not** primary performance
@@ -26,7 +27,7 @@ pipeline. They load the de-confounded `datasets/*_processed_corrected.json`
 files (gitignored; see `datasets/README.md`) and score the 80/20 tail of the
 750-user test split (PersonaChat: 1,521 messages, 6 positives). The 10,165 /
 29 realistic-prevalence holdout above is every user's 20% tail and is
-reproduced by `scripts/sling_exclusion_holdout_eval.py` (see
+reproduced by `scripts/legacy_composite_realistic_prevalence.py` (see
 `docs/reproducibility.md`). There is no fast CI slice of `reproduce.py`.
 
 ### Primary: sequential CUSUM over embedding residuals

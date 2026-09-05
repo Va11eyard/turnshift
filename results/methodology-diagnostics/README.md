@@ -77,6 +77,12 @@ which is how the paper already frames them.
 - `weight_tuning_aucpr.json` (08-11 11:44) — the retune itself
 - `stylometric_linguistic_eval.json` (08-11 12:06)
 - `baselines_matched_fpr_holdout.json` (08-11 12:27) — AUC-ROC 0.9532 / AUC-PR 0.2633; cited in the paper
+- `legacy_composite_realistic_prevalence.json` (09-05) — legacy weights pinned,
+  linguistic on (the Table V configuration) on the full corrected holdout:
+  tp 13 / fp 3,154 → F1 0.0081, FPR 31.1%, AUC-ROC 0.656; plus the
+  linguistic-excluded arm (matches group A exactly) and a τ sweep. This is the
+  generating artifact for the paper's realistic-prevalence figure
+  (`scripts/legacy_composite_realistic_prevalence.py`).
 
 ### D. Not scorer-dependent
 
@@ -99,11 +105,16 @@ flags files whose stamped hash no longer matches current code. Both drifts
 documented above were found by manual archaeology; a stamp would have surfaced
 them at generation time.
 
-## Known open item
+## Resolved: the realistic-prevalence figure
 
-The paper's **F1 = 0.0059 with 90.5% FPR** figure (abstract and three further
-places) has no committed generating artifact. The closest is
-`kimi_recall_diagnostics.composite_tau_sweep_supplementary` at τ=0.40
-(tp 29, fp 9816, tn 320 → F1 0.0059 but FPR 96.8%); the τ=0.60 committed value
-is F1 0.0036. Provenance is being re-derived; do not cite these two numbers as
-reproduced until that is resolved.
+Earlier drafts of the paper cited **F1 = 0.0059 with 90.5% FPR** for the
+with-linguistic legacy composite at τ=0.60. No committed artifact produced that
+pair (the nearest was `kimi_recall_diagnostics.composite_tau_sweep_supplementary`
+at τ=0.40: F1 0.0059 but FPR 96.8%), and the "linguistic-score saturation"
+mechanism attached to it is not supported by the audit data (benign s_ling mean
+0.68, 8.5% ≥ 0.99). The paper now cites the HEAD-reproducible
+`legacy_composite_realistic_prevalence.json` value — **F1 0.008, FPR 31.1%,
+precision 0.004** — and describes the mechanism as a weakly discriminative
+classifier (AUC-ROC 0.656) masked by enrichment. The 2026-07-03 audit's
+with-linguistic point (F1 0.0036 / FPR 10.6%, group B) remains a historical
+snapshot of the same configuration under the pre-07-22 linguistic proxies.

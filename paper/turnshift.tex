@@ -85,10 +85,10 @@ threshold, overrides disabled).
 Re-evaluation at realistic anomaly prevalence, however, shows that these figures are
 an artifact of positive-enriched sampling: on the full PersonaChat holdout
 (10{,}165 messages, 29 positives, 0.29\% prevalence) the same configuration collapses
-to F1 $= 0.0059$ with a 90.5\% false-positive rate.
-We analyze this \emph{base-rate evaluation artifact}---linguistic-score saturation
-pushes 90.5\% of benign messages over the fixed threshold, which is invisible at
-48\% sample prevalence but catastrophic at realistic base rates---and argue that
+to F1 $= 0.008$ (precision 0.004) with a 31.1\% false-positive rate.
+We analyze this \emph{base-rate evaluation artifact}---a weakly discriminative
+composite (ROC-AUC 0.66) flags 31\% of benign messages at the fixed threshold, which
+is invisible at 48\% sample prevalence but catastrophic at realistic base rates---and argue that
 fixed-threshold F1 on enriched samples should not be reported for rare-event
 detectors.
 
@@ -195,9 +195,9 @@ ablations, $\lambda$-sensitivity analysis, and percentile-bootstrap confidence
 intervals;
 (3)~the diagnosis of a \emph{base-rate evaluation artifact} in sparse behavioral
 anomaly detection: fixed-threshold F1 measured on a positive-enriched sample
-(48\% prevalence, F1 $= 0.693$) collapses to F1 $= 0.0059$ at the realistic 0.29\%
-prevalence of the full holdout, traced mechanistically to linguistic-score
-saturation (\S\ref{sec:baserate}); and
+(48\% prevalence, F1 $= 0.693$) collapses to F1 $= 0.008$ at the realistic 0.29\%
+prevalence of the full holdout, traced to a weakly discriminative composite whose
+31\% benign flag rate is masked by enrichment (\S\ref{sec:baserate}); and
 (4)~a sequential account-takeover detection study showing that CUSUM accumulation
 over per-user embedding residuals recovers the behavioral signal that per-message
 scoring cannot---AUC 0.974 with 63.0\% episode detection at a false-alarm budget of
@@ -747,8 +747,8 @@ Under positive-enriched sampling ($\approx$48\% prevalence; \Cref{tab:main}), th
 learned composite reported F1 $= 0.693$ / $0.794$ / $0.642$ on PersonaChat / BST /
 Anthropic~HH at $\tau_2{=}0.60$.
 On the full PersonaChat holdout (0.29\% prevalence) the same configuration collapses
-to F1 $= 0.0059$ with 90.5\% FPR---a base-rate artifact driven by linguistic-score
-saturation, not a sequential-detection failure.
+to F1 $= 0.008$ with 31.1\% FPR---a base-rate artifact of a weak per-message
+classifier, not a sequential-detection failure.
 Detailed per-message tables and ablations remain in \Cref{app:permessage} solely as
 that diagnosed exhibit.
 
@@ -768,12 +768,17 @@ of this paper.
 \subsection{Re-Evaluation at Realistic Prevalence}
 \label{sec:baserate:holdout}
 
-We re-evaluated the identical configuration (same profiles, same composite weights,
+We re-evaluated the identical configuration (same profile builder, legacy composite
+weights $(0.4, 0.35, 0.25)$ with the linguistic component enabled, overrides off,
 same $\tau{=}0.60$) on the \emph{full} corrected PersonaChat holdout: the complete
 20\% per-user test partition of 10{,}165 messages containing 29 positives---a
 prevalence of 0.29\%, consistent with rare-event detection.
-The result collapses to F1 $= 0.0059$ with a false-positive rate of 90.5\%:
-the detector flags 9 out of 10 benign messages.
+The result collapses to F1 $= 0.008$: 13 of the 29 positives are recovered
+(recall 0.45) against 3{,}154 false positives (precision 0.004), a false-positive
+rate of 31.1\%---the detector flags roughly 3 in 10 benign messages
+(ROC-AUC 0.656; \texttt{scripts/legacy\_composite\_realistic\_prevalence.py},
+\texttt{results/methodology-diagnostics/legacy\_composite\_realistic\_prevalence.json}).
+No threshold rescues it: the best F1 over $\tau \in [0.40, 0.70]$ is 0.014.
 The linguistic-excluded per-message variant at the legacy weights (renormalized
 $0.6154/0.3846$; cosine semantic scoring, overrides off) reaches only
 F1 $= 0.31$ (percentile-bootstrap 95\% CI $[0.14,\,0.47]$, $n{=}5000$, seed 42) with recall
@@ -781,19 +786,21 @@ F1 $= 0.31$ (percentile-bootstrap 95\% CI $[0.14,\,0.47]$, $n{=}5000$, seed 42) 
 positives---far below the enriched-sample figures and too unstable, on 29 positives,
 to support deployment claims.
 
-\subsection{Mechanism: Score Saturation Hidden by Enrichment}
+\subsection{Mechanism: A Weak Classifier Hidden by Enrichment}
 \label{sec:baserate:mechanism}
 
-The collapse has a specific mechanistic cause.
-The linguistic component $\ling$ maps a Mahalanobis-like feature deviation through a
-logistic squash; under the profile statistics produced by the evaluation-path
-builder, this mapping \emph{saturates}: benign messages receive $\ling$ values near
-the top of the scale, pushing 90.5\% of benign messages above $\tau{=}0.60$ once the
-composite is formed.
-At 48\% positive prevalence this is invisible---flagging nearly everything still
+The collapse has a simple arithmetic cause.
+With the linguistic component enabled, the composite is only weakly discriminative on
+the full holdout (ROC-AUC 0.656, AUC-PR 0.009), and at $\tau{=}0.60$ it places 31\%
+of benign messages above threshold.
+Benign $\ling$ values are high on average (mean 0.68; 8.5\% of benign messages at or
+above 0.99), which inflates the composite, but the deeper problem is that the
+component carries almost no ranking signal (\S\ref{sec:scoring}).
+At 48\% positive prevalence this is invisible---flagging most messages still
 yields precision $\approx 0.5$ and, with recall 1.0, an F1 near 0.7.
-At 0.29\% prevalence the identical behavior yields precision $\approx 0.003$: the
-same classifier, the same threshold, and a hundredfold F1 difference explained
+At 0.29\% prevalence the same flag rate yields precision $\approx 0.004$: the same
+classifier and the same threshold, with a 25-fold F1 gap against the
+corrected-corpus enriched run (85-fold against the archived headline) explained
 entirely by the composition of the evaluation sample.
 
 \subsection{The General Lesson}
@@ -1031,7 +1038,8 @@ Earlier drafts discussed the FPR of 0.49--0.86 at $\tau_2{=}0.60$ as an operatio
 calibration problem to be managed by per-deployment threshold tuning.
 Per \S\ref{sec:baserate}, those figures come from the positive-enriched protocol and
 \emph{understate} the issue: at realistic prevalence the same operating point yields
-a 90.5\% false-positive rate, which no threshold calibration rescues.
+a 31.1\% false-positive rate at precision 0.004, which no threshold calibration
+rescues (best F1 over the $\tau$ sweep: 0.014).
 One architectural point survives: in the tiered policy (\S\ref{sec:policy}), false
 positives in the \textsc{Allow with Caution} tier are not user-visible and incur
 only a logging cost.
@@ -1206,8 +1214,8 @@ Our first-pass positive-enriched per-message evaluation suggested strong F1
 diagnosed artifact in \Cref{app:permessage}, not as a primary claim.
 Re-evaluation at realistic anomaly prevalence retracted the claim: at 0.29\%
 prevalence on the full PersonaChat holdout, the same configuration collapses to
-F1 $= 0.0059$ with a 90.5\% false-positive rate---an artifact of positive-enriched
-sampling combined with linguistic-score saturation (\S\ref{sec:baserate}).
+F1 $= 0.008$ with a 31.1\% false-positive rate---an artifact of positive-enriched
+sampling masking a weakly discriminative per-message classifier (\S\ref{sec:baserate}).
 The first contribution of this paper is that diagnosis itself, together with the
 evaluation standard it forces on sparse behavioral anomaly detection: full-holdout
 ranking metrics with confidence intervals, fixed false-alarm budgets instead of
