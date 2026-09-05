@@ -715,7 +715,9 @@ Isolation Forest: 100 trees, \texttt{contamination=auto},
 per-dataset F1-maximizing sigmoid threshold on the test set
 (\texttt{scripts/task1\_isolation\_forest\_rerun.py}).
 Autoencoder: four-layer encoder (input$\to$256$\to$128$\to$64$\to$32 latent), 50 epochs,
-Adam ($\text{lr}=10^{-3}$), anomaly if sigmoid z-scored reconstruction error $> 0.5$.
+Adam ($\text{lr}=10^{-3}$); anomaly score is the reconstruction error min--max scaled
+on the training errors, with a per-dataset F1-maximizing threshold
+(\texttt{scripts/task5\_autoencoder\_rerun.py}).
 Rule-based and content-only safety use repository default pattern lists.
 
 \textbf{Reproducibility.}
@@ -1334,11 +1336,14 @@ higher benign-message variance and shorter session length.
   same protocol gives \BG{} F1 $0.207$ / $0.366$ / $0.266$
   (\S\ref{sec:baserate:original}).
   FPR at the operating threshold stated per method ($\tau_2{=}0.60$ for \BG{};
-  F1-maximizing sigmoid threshold per dataset for Isolation Forest; see footnote).
+  F1-maximizing threshold per dataset, chosen on the test set, for Isolation Forest
+  and Autoencoder).
   AUC and 95\% CI from percentile-bootstrap resampling ($n{=}1000$, seed~42) on the
   canonical overrides-off run only.
-  Baselines: Isolation Forest (\texttt{contamination=auto}, 100 trees, per-dataset
-  F1-max threshold); Autoencoder (50 epochs, Adam).
+  Baselines: Isolation Forest (\texttt{contamination=auto}, 100 trees;
+  \texttt{results/methodology-diagnostics/task1\_isolation\_forest\_results.json});
+  Autoencoder (50 epochs, Adam;
+  \texttt{results/methodology-diagnostics/task5\_autoencoder\_results.json}).
   No hyperparameter budget allocated to baselines.
   $^\dagger$EMA $\lambda{=}0.50$, overrides disabled.}
 \label{tab:main}
@@ -1352,25 +1357,25 @@ higher benign-message variance and shorter session length.
 & \BG{}$^\dagger$ & 0.531 & 1.000 & 0.693 & 0.821 & 0.891 & [0.781,\,0.969] \\
 & Rule-based      & ---   & ---   & 0.000 & 0.000 & ---   & --- \\
 & Isolation Forest & 0.688 & 0.846 & 0.759 & 0.357 & 0.805 & --- \\
-& Autoencoder     & 0.455 & 0.769 & 0.571 & 0.857 & ---   & --- \\
+& Autoencoder     & 0.897 & 1.000 & 0.946 & 0.107 & 0.952 & --- \\
 \midrule
 \multirow{4}{*}{\shortstack[l]{BST\\($n{=}107$)}}
 & \BG{}$^\dagger$ & 0.658 & 1.000 & \textbf{0.794} & 0.491 & 0.897 & [0.835,\,0.949] \\
 & Rule-based      & ---   & ---   & 0.000 & 0.000 & ---   & --- \\
 & Isolation Forest & 0.646 & 0.981 & 0.779 & 0.509 & 0.792 & --- \\
-& Autoencoder     & 0.506 & 0.788 & 0.617 & 0.727 & ---   & --- \\
+& Autoencoder     & 0.642 & 1.000 & 0.782 & 0.527 & 0.717 & --- \\
 \midrule
 \multirow{4}{*}{\shortstack[l]{Anthropic HH\\($n{=}121$)}}
 & \BG{}$^\dagger$ & 0.491 & 0.930 & 0.642 & 0.859 & 0.736 & [0.636,\,0.831] \\
 & Rule-based      & ---   & ---   & 0.000 & 0.000 & ---   & --- \\
 & Isolation Forest & 0.548 & 0.597 & 0.571 & 0.438 & 0.511 & --- \\
-& Autoencoder     & 0.382 & 0.456 & 0.416 & 0.656 & ---   & --- \\
+& Autoencoder     & 0.518 & 1.000 & 0.683 & 0.828 & 0.618 & --- \\
 \bottomrule
 \end{tabular}
-\footnotetext{Isolation Forest is evaluated at its F1-maximizing threshold per dataset
-($\tau{=}0.69$ PersonaChat, $0.66$ BST, $0.51$ Anthropic~HH; see reproducibility
-materials), rather than the fixed cross-method threshold $\tau_2{=}0.60$, to ensure
-a fair baseline comparison.}
+\footnotetext{Isolation Forest and the autoencoder are evaluated at their
+F1-maximizing threshold per dataset (Isolation Forest $\tau{=}0.69$ PersonaChat,
+$0.66$ BST, $0.51$ Anthropic~HH; autoencoder $3.26$, $2.62$, $2.22$ on its min--max
+scaled error), rather than the fixed cross-method threshold $\tau_2{=}0.60$.}
 \end{table*}
 
 The high FPR (0.49--0.86) reflects the operating point chosen for recall on
@@ -1490,26 +1495,25 @@ The baseline rows in \Cref{tab:main} reflect the repository's standard configura
 (\S\ref{sec:setup}); the \BG{}$^\dagger$ rows use the canonical EMA $\lambda{=}0.50$ /
 overrides-off setting.
 
-At its F1-maximizing operating threshold, Isolation Forest is a competitive baseline:
-it exceeds \BG{}'s F1 on PersonaChat (0.759 vs.\ 0.693) and performs comparably on
-Blended Skill Talk (0.779 vs.\ 0.794), while underperforming substantially on
-Anthropic~HH (0.571 vs.\ 0.642).
-\BG{}'s advantage is more consistent when measured by AUC, which is
-threshold-independent: 0.891, 0.897, and 0.736 versus Isolation Forest's 0.805,
-0.792, and 0.511 on PersonaChat, BST, and Anthropic~HH respectively.
-This indicates \BG{} produces better-calibrated anomaly rankings across the full
-score distribution, even where a single well-tuned operating point narrows or
-reverses the F1 gap.
-The Anthropic~HH results---where \BG{} leads on both F1 and AUC by the widest
-margin---represent the strongest evidence for behavioral profiling's advantage over
-score-based classical baselines on adversarially realistic conversational data.
-
-On PersonaChat and HH, the autoencoder attains higher F1 (0.571 and 0.416) at
-unacceptable FPR ($\ge 0.66$) under the table's reported operating points.
+Both learned baselines are evaluated at their F1-maximizing threshold chosen on the
+test set, which favors them relative to \BG{}'s fixed $\tau_2{=}0.60$.
+Under that protocol Isolation Forest exceeds \BG{}'s F1 on PersonaChat (0.759 vs.\
+0.693), performs comparably on Blended Skill Talk (0.779 vs.\ 0.794), and
+underperforms substantially on Anthropic~HH (0.571 vs.\ 0.642); the autoencoder
+exceeds \BG{}'s F1 on all three datasets (0.946, 0.782, 0.683, each with recall 1.0),
+at FPR 0.107 on PersonaChat but 0.527 and 0.828 on BST and HH.
+Measured by AUC, which is threshold-independent, \BG{} (0.891, 0.897, 0.736) leads
+Isolation Forest (0.805, 0.792, 0.511) on every dataset and the autoencoder
+(0.952, 0.717, 0.618) on BST and HH but not PersonaChat.
+On the full corrected holdout at matched FPR (\S\ref{sec:setup}), where thresholds
+are not tuned on the test set, the linguistic-off composite leads both baselines by
+AUC-ROC (0.953 vs.\ 0.553 and 0.890); that comparison, not this table, is the
+supported baseline result.
 The rule-based detector produces F1 $= 0.00$ at threshold $0.60$: scores fall below
 $\tau{=}0.60$ at this operating point, indicating a calibration failure rather than a
-fundamental inability to discriminate.\footnote{Rule-based AUC $> 0.79$ under a
-threshold sweep is reported in \texttt{full\_evaluation\_results.json}.}
+fundamental inability to discriminate.\footnote{On the full corrected holdout the
+rule-based detector's AUC-ROC is 0.620
+(\texttt{results/methodology-diagnostics/baselines\_matched\_fpr\_holdout.json}).}
 This baseline is retained as a lower-bound reference for keyword-only detection.
 Formal significance testing against baselines under the canonical configuration is
 deferred to future work with larger evaluation corpora.
