@@ -24,3 +24,9 @@ The anomaly-first user sampling that produced this artifact has since been
 removed from `evaluation.py` (`--max-users` now draws a seeded uniform random
 sample); `evaluate.py --max-users 20` no longer regenerates these numbers.
 This file is retained unchanged as the historical record.
+
+`table_v_canonical_verify_2026-07-01.log` is the console log of the run that
+produced the paper's Table V TurnShift rows: it records the FP/TN counts behind
+the FPR column (23/5, 27/28, 55/9) and the cold-start count (13/20 PersonaChat
+test users with fewer than 10 prior messages) cited in the paper. The FPR values
+also follow arithmetically from `evaluation_results.csv` (precision, recall, n).

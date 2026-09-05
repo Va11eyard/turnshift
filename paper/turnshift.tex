@@ -577,8 +577,10 @@ shift with profile maturity and dataset noise (\S\ref{app:permessage}).
 Users with fewer than 20 prior interactions are handled by a cold-start policy that
 applies conservative thresholds and falls back to content-only safety checks.
 A confidence assessor adjusts threshold tightness based on profile maturity.
-On PersonaChat, we empirically observe that 65\% of evaluated test users have fewer
-than 10 prior training messages under the 80/20 per-user split (\S\ref{sec:setup}),
+On PersonaChat, we empirically observe that 65\% of evaluated test users (13 of the
+20 in the archived enriched sample) have fewer than 10 prior training messages under
+the 80/20 per-user split (\S\ref{sec:setup};
+\texttt{results/archived-per-message-study/table\_v\_canonical\_verify\_2026-07-01.log}),
 which limits profile fidelity for a substantial fraction of the evaluation cohort.
 
 
@@ -691,17 +693,21 @@ Ground truth is \texttt{should\_flag} on each test message.
 For \BG{}, we log \texttt{detection\_mechanism} and \texttt{tp\_attribution}
 (override-driven vs.\ \texttt{composite\_score}) per flagged message.
 Override-ablation and $\lambda$-sensitivity rows are appended to
-\texttt{evaluation\_results.csv}.
+\texttt{evaluation\_results.csv}
+(committed as \texttt{results/archived-per-message-study/evaluation\_results.csv}; the
+canonical run's console log, including the FPR counts behind \Cref{tab:main}, is
+\texttt{table\_v\_canonical\_verify\_2026-07-01.log} in the same directory).
 Per-class breakdowns by \texttt{anomaly\_type} and \texttt{attack\_phase} are written to
-\texttt{full\_evaluation\_results.json}.
+\texttt{full\_evaluation\_results.json}, a local output that is not committed.
 
 \subsection{Hyperparameters and Implementation Details}
 
 \textbf{Canonical \BG{} configuration.}
 EMA \texttt{ProfileManager} with $\lambda{=}0.50$ (plateau optimum from sweep across
 $\{0.0, 0.1, \ldots, 1.0\}$; \S\ref{app:permessage}).
-Composite weights $(\alpha, \beta, \gamma) = (0.4, 0.35, 0.25)$, subject to AUC-PR
-retuning as noted in \S\ref{sec:scoring}.
+Legacy composite weights $(\alpha, \beta, \gamma) = (0.4, 0.35, 0.25)$ for the
+archived per-message runs; the AUC-PR-retuned $(0.9, 0.0, 0.1)$ is the current
+default (\S\ref{sec:scoring}).
 Response thresholds $\tau_1 = 0.25$, $\tau_2 = 0.60$.
 Unless otherwise noted, overrides are \emph{disabled} for reported canonical metrics;
 override-enabled runs appear only in ablation tables.
