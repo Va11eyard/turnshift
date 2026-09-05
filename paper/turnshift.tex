@@ -847,7 +847,8 @@ reproducibility exhibit of the diagnosed artifact, not as a reported primary res
 The diagnosis of \S\ref{sec:baserate} leaves a sharper question: is the per-user
 behavioral signal itself too weak to be useful, or is it merely too weak at
 \emph{per-message} granularity?
-Per-message ROC-AUC on the full holdout (0.91 for the best variant) suggests real
+Per-message ROC-AUC on the full holdout (0.92 for the linguistic-excluded legacy
+composite, 0.95 for the retuned composite; \S\ref{sec:setup}) suggests real
 but insufficient signal.
 Sequential detection theory offers the natural test: if each post-compromise message
 carries a small distributional shift, accumulating that shift over consecutive
@@ -1391,7 +1392,7 @@ production.
 \Cref{tab:override_ablation} compares instant-flag overrides enabled vs.\ disabled
 under the canonical EMA builder.
 F1 and recall are \emph{identical} on every dataset: overrides remain architecturally
-active when enabled (Override~3 accounts for 46--62\% of TP \emph{attribution} on
+active when enabled (Override~3 accounts for 52--62\% of TP \emph{attribution} on
 PersonaChat, BST, and HH), but contribute no incremental detections at
 $\lambda{=}0.50$---the learned composite already flags every true positive.
 
@@ -1437,7 +1438,7 @@ We select $\lambda{=}0.50$ as the canonical value---near the plateau optimum on
 BST and HH and within 0.01 F1 of the PersonaChat maximum ($\lambda{=}0.70$,
 F1 $= 0.703$).
 The default $\lambda{=}0.95$ effective in early code revisions is suboptimal on
-all three datasets under this protocol (F1 drops to 0.68--0.76 at $\lambda{=}1.0$).
+all three datasets under this protocol (F1 drops to 0.63--0.70 at $\lambda{=}1.0$).
 
 \begin{figure}[t]
 \centering
