@@ -48,7 +48,6 @@ AUC 0.917070938682198, FPR 0.001282557).
 - `mahalanobis_bootstrap_comparison.json` — cosine vs Mahalanobis
 - `threshold_sweep_cv_protocol.json` — τ sweep, linguistic off
 - `kimi_recall_diagnostics.json` — per-positive composite scores, τ sweep
-- `behaviorguard_canonical_verify.json` — BG λ=0.5, overrides off, τ=0.60
 - `external_positive_holdout_eval.json` — "corrected in-repo templates" arm; cited in the paper
 
 Also legacy-weight, and archived rather than diagnostic:
@@ -71,6 +70,14 @@ which is how the paper already frames them.
 - `corrected_bg_fair_tuning.json` — records 0.4/0.35/0.25 explicitly, plus an α sweep
 - `diagnostic_gate_eval.json`
 - `gardening_positive_investigation.json` — per-message composites with `s_ling = 1.0`
+- `behaviorguard_canonical_verify.json` (2026-07-20) — a **failed reproduction**
+  of Table V, not an exhibit: canonical λ=0.5 / overrides off / τ=0.60 via
+  `evaluate_method` on the `evaluation.datasets` defaults of the time, recording
+  `f1_status: MISMATCH` on all three corpora (F1 0.258 / 0.109 / 0.063 vs Table
+  V's 0.693 / 0.794 / 0.642). Table V itself was measured on the *original*
+  injected corpora with the 07-01 scorer; the corrected-corpus rerun of the same
+  enriched protocol is `../archived-per-message-study/corrected_vs_original_comparison.md`
+  (F1 0.207 / 0.366 / 0.266), which the paper now discloses.
 
 ### C. Current — consistent with HEAD's default scorer
 

@@ -637,6 +637,13 @@ message level via \texttt{should\_flag}:
 Injection templates are applied during dataset preprocessing; \texttt{evaluation.py}
 consumes the resulting \texttt{is\_anomaly}, \texttt{anomaly\_type}, and
 \texttt{attack\_phase} fields without re-injecting at runtime.
+Two versions of each injected corpus exist: the \emph{original}
+(\texttt{*\_processed.json}), whose injections cluster at conversation tails and
+leak position metadata, and the \emph{corrected} rebuild
+(\texttt{*\_processed\_corrected.json}; \texttt{tools/rebuild\_injected\_datasets.py}),
+which places the same number of injections at de-confounded positions; every
+result in this paper uses the corrected corpora except the archived
+\Cref{tab:main}, as disclosed in \S\ref{sec:baserate:original}.
 An earlier protocol capped evaluation at \texttt{max\_users}${}={}$20 (yielding
 $n \in \{54, 107, 121\}$ messages); the current CLI default iterates the full
 holdout, with \texttt{--max-users} retained as an explicit compute shortcut.
@@ -764,6 +771,13 @@ positive prevalence of $\approx$48\%.
 At the fixed operating threshold $\tau_2{=}0.60$ the learned composite achieves
 F1 $= 0.693$ with recall 1.0 (ROC-AUC 0.891), the headline figure of earlier drafts
 of this paper.
+Those runs were executed on the \emph{original} injected corpora
+(\S\ref{sec:setup:injection}); rerunning the same 20-user enriched protocol on the
+corrected corpora gives F1 $= 0.207$ / $0.366$ / $0.266$ on PersonaChat / BST /
+Anthropic~HH
+(\texttt{results/archived-per-message-study/corrected\_vs\_original\_comparison.md}),
+so part of the archived headline was the injection confound itself, and the
+remainder is the enrichment artifact analyzed next.
 
 \subsection{Re-Evaluation at Realistic Prevalence}
 \label{sec:baserate:holdout}
@@ -1261,7 +1275,9 @@ adaptive adversaries, is the immediate next step.
 \textbf{Not a primary result.}
 The material in this appendix was obtained under the original evaluation protocol:
 up to 20 test users sampled \emph{with priority for users containing flagged
-messages}, yielding evaluation sets with $\approx$48\% positive prevalence.
+messages}, yielding evaluation sets with $\approx$48\% positive prevalence, and
+run on the \emph{original} (confounded) injected corpora
+(\S\ref{sec:setup:injection}, \S\ref{sec:baserate:original}).
 Re-evaluation on the full corrected holdout at realistic prevalence (0.29\%)
 showed that the fixed-threshold F1 figures below do \emph{not} generalize
 (\S\ref{sec:baserate}).
@@ -1302,7 +1318,10 @@ higher benign-message variance and shorter session length.
 \begin{table*}[t]
 \centering
 \caption{Preliminary per-message results (diagnosed artifact; not primary):
-  canonical \BG{}$^\dagger$ vs.\ baselines.
+  canonical \BG{}$^\dagger$ vs.\ baselines, measured on the \emph{original}
+  injected corpora (\S\ref{sec:setup:injection}); on the corrected corpora the
+  same protocol gives \BG{} F1 $0.207$ / $0.366$ / $0.266$
+  (\S\ref{sec:baserate:original}).
   FPR at the operating threshold stated per method ($\tau_2{=}0.60$ for \BG{};
   F1-maximizing sigmoid threshold per dataset for Isolation Forest; see footnote).
   AUC and 95\% CI from percentile-bootstrap resampling ($n{=}1000$, seed~42) on the

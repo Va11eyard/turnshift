@@ -11,7 +11,9 @@ NOT reflect realistic-prevalence performance — see
 `results/primary/sequential_ato_study*.json` for the corrected methodology and results.
 
 Background: the Table III protocol evaluates on a 20-user sample with ~48%
-positive prevalence. At the realistic prevalence of the full corrected holdout
+positive prevalence, and these rows were measured on the *original* (confounded)
+`*_processed.json` corpora; the same protocol on the corrected corpora is in
+`corrected_vs_original_comparison.md` (F1 0.207 / 0.366 / 0.266). At the realistic prevalence of the full corrected holdout
 (10,165 messages, 29 positives, 0.29%), the same fixed-threshold configuration
 collapses (F1 = 0.008, FPR 31.1%;
 `results/methodology-diagnostics/legacy_composite_realistic_prevalence.json`).
