@@ -6,7 +6,9 @@
 > Dinmukhammed Mynzhassar — Independent Research, February 2026
 > arXiv: cs.CR (primary), cs.CL, cs.LG
 
-The v1.0.1 code and evaluation artifacts are archived at
+The paper is archived at
+[https://doi.org/10.5281/zenodo.22636671](https://doi.org/10.5281/zenodo.22636671)
+(PDF and LaTeX source). The v1.0.1 code and evaluation artifacts are archived at
 [https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275).
 See [`CITATION.cff`](../CITATION.cff) for citation metadata.
 

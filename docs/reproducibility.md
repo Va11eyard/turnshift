@@ -1,9 +1,11 @@
 # Reproducing Paper Results
 
 This document gives exact steps to reproduce the evaluation results reported in
-`paper/turnshift.tex`. The v1.0.1 release is archived at
-[https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275);
-see [`CITATION.cff`](../CITATION.cff) for citation metadata.
+`paper/turnshift.tex`. The paper is archived at
+[https://doi.org/10.5281/zenodo.22636671](https://doi.org/10.5281/zenodo.22636671);
+the v1.0.1 code and evaluation artifacts are archived at
+[https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275).
+See [`CITATION.cff`](../CITATION.cff) for citation metadata.
 
 ---
 
