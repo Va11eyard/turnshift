@@ -1,6 +1,6 @@
 [project]
 name = "turnshift"
-version = "1.0.0"
+version = "1.0.1"
 description = "Sequential behavioral-shift detection in conversational AI via per-user profiling and CUSUM over embedding residuals"
 readme = "README.md"
 requires-python = ">=3.10"
