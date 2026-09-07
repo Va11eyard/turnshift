@@ -1512,6 +1512,11 @@ at FPR 0.107 on PersonaChat but 0.527 and 0.828 on BST and HH.
 Measured by AUC, which is threshold-independent, \BG{} (0.891, 0.897, 0.736) leads
 Isolation Forest (0.805, 0.792, 0.511) on every dataset and the autoencoder
 (0.952, 0.717, 0.618) on BST and HH but not PersonaChat.
+An autoencoder outperforming \BG{} on fixed-threshold, enriched-sample F1 is itself
+another instance of the paper's central methodological point (\S\ref{sec:baserate:lesson}):
+F1 at a test-set-tuned threshold on a 48\%-prevalence sample of $n{=}54$--$121$
+messages does not rank detectors, and the threshold-independent comparison on the
+full holdout is the one that does.
 On the full corrected holdout at matched FPR (\S\ref{sec:setup}), where thresholds
 are not tuned on the test set, the linguistic-off composite leads both baselines by
 AUC-ROC (0.953 vs.\ 0.553 and 0.890); that comparison, not this table, is the
