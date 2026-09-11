@@ -168,3 +168,56 @@ def test_append_results_csv_upserts_by_dataset_and_experiment(tmp_path) -> None:
     assert float(pc["f1"]) == 0.693
     assert pc["auc_mean"] == "0.891"
     assert pc["f1_ci_low"] == "0.5"
+
+
+# ---------- Override ablation test CSV ----------
+
+
+@patch("sentence_transformers.SentenceTransformer", _fake_sentence_transformer)
+@patch("builtins.open", _open_dataset_stub)
+def test_append_override_ablation_test_csv_upserts(tmp_path) -> None:
+    """append_override_ablation_test_csv upserts on (condition, split, dataset)."""
+    evaluation = _import_evaluation()
+    csv_path = str(tmp_path / "override_ablation_test.csv")
+    metrics_v1 = {
+        "n_test_users": 50,
+        "precision": 0.5,
+        "recall": 0.8,
+        "f1": 0.615,
+        "fpr": 0.1,
+        "roc_auc": 0.9,
+    }
+    metrics_v2 = {**metrics_v1, "f1": 0.7, "roc_auc": 0.95}
+
+    evaluation.append_override_ablation_test_csv(
+        "overrides_on", "smoke50", "personachat", metrics_v1, csv_path=csv_path
+    )
+    evaluation.append_override_ablation_test_csv(
+        "overrides_on", "smoke50", "personachat", metrics_v2, csv_path=csv_path
+    )
+    evaluation.append_override_ablation_test_csv(
+        "overrides_off", "smoke50", "personachat", metrics_v1, csv_path=csv_path
+    )
+
+    import csv
+
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    assert len(rows) == 2
+    on = next(r for r in rows if r["condition"] == "overrides_on")
+    assert on["split"] == "smoke50"
+    assert int(on["n"]) == 50
+    assert float(on["f1"]) == 0.7
+    assert float(on["auroc"]) == 0.95
+
+
+@patch("sentence_transformers.SentenceTransformer", _fake_sentence_transformer)
+@patch("builtins.open", _open_dataset_stub)
+def test_build_arg_parser_exposes_override_flags() -> None:
+    evaluation = _import_evaluation()
+    parser = evaluation.build_arg_parser()
+    args = parser.parse_args(["--disable-overrides", "--override-ablation-test", "--max-users", "50"])
+    assert args.disable_overrides is True
+    assert args.override_ablation_test is True
+    assert args.max_users == 50
