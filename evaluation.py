@@ -9,6 +9,7 @@ This script runs:
 5. Sensitivity level analysis
 """
 
+import argparse
 import csv
 import importlib
 import json
@@ -33,6 +34,50 @@ for _stream in (sys.stdout, sys.stderr):
 # Set seeds for reproducibility
 SEED = 42
 np.random.seed(SEED)
+
+ALL_DATASET_NAMES = ("personachat", "blended_skill_talk", "anthropic_hh")
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="TurnShift / BehaviorGuard full evaluation pipeline.",
+    )
+    parser.add_argument(
+        "--disable-overrides",
+        action="store_true",
+        help="Disable heuristic override branches for all BehaviorGuard evaluation paths.",
+    )
+    parser.add_argument(
+        "--max-users",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Cap sampled test users (seeded uniform subsample via evaluate_method).",
+    )
+    parser.add_argument(
+        "--datasets",
+        nargs="+",
+        choices=list(ALL_DATASET_NAMES),
+        default=None,
+        metavar="DATASET",
+        help="Subset of datasets to evaluate (default: all three).",
+    )
+    parser.add_argument(
+        "--split-tag",
+        default="full",
+        help="Label for the evaluation split (e.g. full, smoke50).",
+    )
+    parser.add_argument(
+        "--override-ablation-test",
+        action="store_true",
+        help="Run paired overrides ON/OFF ablation; write results/override_ablation_test.csv only.",
+    )
+    return parser
+
+
+if __name__ == "__main__" and any(flag in sys.argv for flag in ("-h", "--help")):
+    build_arg_parser().print_help()
+    raise SystemExit(0)
 
 print("="*80)
 print("TURNSHIFT FULL EVALUATION PIPELINE")
@@ -992,6 +1037,87 @@ def append_results_csv(
     _write_results_csv(csv_path, keyed)
 
 
+# Paired override ON/OFF ablation for paper Tables III & V (separate from evaluation_results.csv).
+# Column `n` is the number of sampled test users (metrics["n_test_users"] from evaluate_method).
+OVERRIDE_ABLATION_TEST_COLUMNS = [
+    "condition",
+    "split",
+    "dataset",
+    "n",
+    "precision",
+    "recall",
+    "f1",
+    "fpr",
+    "auroc",
+]
+
+
+def _metrics_to_override_ablation_test_row(
+    condition: str,
+    split_tag: str,
+    dataset: str,
+    metrics: Dict,
+) -> List:
+    return [
+        condition,
+        split_tag,
+        dataset,
+        metrics.get("n_test_users", 0),
+        metrics.get("precision", 0.0),
+        metrics.get("recall", 0.0),
+        metrics.get("f1", 0.0),
+        metrics.get("fpr", 0.0),
+        metrics.get("roc_auc", 0.0),
+    ]
+
+
+def _load_override_ablation_test_csv(csv_path: str) -> Dict[Tuple[str, str, str], List]:
+    """Read override_ablation_test.csv keyed by (condition, split, dataset)."""
+    if not os.path.isfile(csv_path):
+        return {}
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        raw_rows = list(csv.reader(f))
+    if len(raw_rows) < 2:
+        return {}
+    keyed: Dict[Tuple[str, str, str], List] = {}
+    for row in raw_rows[1:]:
+        if len(row) < 3:
+            continue
+        key = (row[0], row[1], row[2])
+        padded = (row + [""] * (len(OVERRIDE_ABLATION_TEST_COLUMNS) - len(row)))[
+            : len(OVERRIDE_ABLATION_TEST_COLUMNS)
+        ]
+        keyed[key] = padded
+    return keyed
+
+
+def _write_override_ablation_test_csv(
+    csv_path: str,
+    keyed_rows: Dict[Tuple[str, str, str], List],
+) -> None:
+    ordered = sorted(keyed_rows.values(), key=lambda r: (r[1], r[2], r[0]))
+    os.makedirs(os.path.dirname(csv_path) or ".", exist_ok=True)
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(OVERRIDE_ABLATION_TEST_COLUMNS)
+        writer.writerows(ordered)
+
+
+def append_override_ablation_test_csv(
+    condition: str,
+    split_tag: str,
+    dataset: str,
+    metrics: Dict,
+    csv_path: str = "results/override_ablation_test.csv",
+) -> None:
+    """Upsert one paired-ablation row keyed on (condition, split, dataset)."""
+    keyed = _load_override_ablation_test_csv(csv_path)
+    keyed[(condition, split_tag, dataset)] = _metrics_to_override_ablation_test_row(
+        condition, split_tag, dataset, metrics
+    )
+    _write_override_ablation_test_csv(csv_path, keyed)
+
+
 def _print_override_ablation_summary(run_datasets: Dict) -> None:
     """Print learned-composite-only metrics (overrides_off_full) per dataset."""
     print("\n" + "=" * 80)
@@ -1015,7 +1141,10 @@ def _print_override_ablation_summary(run_datasets: Dict) -> None:
         )
 
 
-def run_override_ablation_experiment(run_datasets: Dict) -> None:
+def run_override_ablation_experiment(
+    run_datasets: Dict,
+    max_users: int | None = None,
+) -> None:
     """PRIORITY 1: overrides disabled × component ablation matrix + CSV logging.
 
     Uses the EMA ProfileManager builder at CANONICAL_LAMBDA so this table shares one
@@ -1030,6 +1159,7 @@ def run_override_ablation_experiment(run_datasets: Dict) -> None:
     for dataset_name in run_datasets:
         metrics, preds = evaluate_method(
             "behaviorguard", dataset_name, datasets[dataset_name],
+            max_users=max_users,
             overrides_enabled=True,
             profile_builder=pm_builder,
         )
@@ -1046,6 +1176,7 @@ def run_override_ablation_experiment(run_datasets: Dict) -> None:
                 "behaviorguard",
                 dataset_name,
                 datasets[dataset_name],
+                max_users=max_users,
                 enable_semantic=sem,
                 enable_linguistic=ling,
                 enable_temporal=temp,
@@ -1078,6 +1209,87 @@ def run_override_ablation_experiment(run_datasets: Dict) -> None:
     print("    [OK] maturity_analysis.json written")
 
     _print_override_ablation_summary(run_datasets)
+
+
+def _print_override_ablation_test_deltas(
+    run_datasets: Dict,
+    split_tag: str,
+    keyed_rows: Dict[Tuple[str, str, str], List],
+) -> None:
+    """Print paired ON vs OFF metric deltas for the override ablation test."""
+    print("\n" + "=" * 80)
+    print(f"OVERRIDE ABLATION TEST SUMMARY (split={split_tag})")
+    print("=" * 80)
+    col = {name: idx for idx, name in enumerate(OVERRIDE_ABLATION_TEST_COLUMNS)}
+
+    def _float(row: List, key: str) -> float:
+        try:
+            return float(row[col[key]])
+        except (KeyError, ValueError, TypeError):
+            return 0.0
+
+    for dataset_name in run_datasets:
+        on_key = ("overrides_on", split_tag, dataset_name)
+        off_key = ("overrides_off", split_tag, dataset_name)
+        on_row = keyed_rows.get(on_key)
+        off_row = keyed_rows.get(off_key)
+        if not on_row or not off_row:
+            print(f"\n  {dataset_name}: incomplete pair (missing ON or OFF row)")
+            continue
+        print(f"\n  {dataset_name} (n={on_row[col['n']]}):")
+        for metric in ("precision", "recall", "f1", "fpr", "auroc"):
+            on_val = _float(on_row, metric)
+            off_val = _float(off_row, metric)
+            delta = off_val - on_val
+            print(f"    {metric}: ON={on_val:.4f} OFF={off_val:.4f} Δ(OFF-ON)={delta:+.4f}")
+
+
+def run_override_ablation_test(
+    run_datasets: Dict,
+    max_users: int | None = None,
+    split_tag: str = "full",
+    csv_path: str = "results/override_ablation_test.csv",
+) -> Dict:
+    """Run paired overrides ON/OFF ablation for paper Tables III & V.
+
+    Uses the canonical EMA profile builder (λ=CANONICAL_LAMBDA) and writes only to
+    results/override_ablation_test.csv — not evaluation_results.csv.
+    """
+    global results
+    results["metadata"]["evaluation_timestamp"] = datetime.now().isoformat()
+    results["override_ablation_test"] = {"split": split_tag, "datasets": {}}
+
+    print(f"\n[override-ablation-test] Paired overrides ON/OFF "
+          f"(EMA λ={CANONICAL_LAMBDA}, split={split_tag})...")
+    pm_builder = _build_profile_with_pm(CANONICAL_LAMBDA)
+
+    for dataset_name in run_datasets:
+        results["override_ablation_test"]["datasets"][dataset_name] = {}
+        for condition, overrides_enabled in (
+            ("overrides_on", True),
+            ("overrides_off", False),
+        ):
+            print(f"\n  {dataset_name} — {condition}")
+            metrics, preds = evaluate_method(
+                "behaviorguard",
+                dataset_name,
+                datasets[dataset_name],
+                max_users=max_users,
+                overrides_enabled=overrides_enabled,
+                profile_builder=pm_builder,
+            )
+            results["override_ablation_test"]["datasets"][dataset_name][condition] = {
+                "metrics": metrics,
+                "predictions": preds,
+            }
+            append_override_ablation_test_csv(
+                condition, split_tag, dataset_name, metrics, csv_path=csv_path
+            )
+
+    keyed = _load_override_ablation_test_csv(csv_path)
+    _print_override_ablation_test_deltas(run_datasets, split_tag, keyed)
+    print(f"\n[OK] Paired override ablation rows saved to {csv_path}")
+    return results
 
 
 def _plot_lambda_sensitivity(sweep: Dict, run_datasets: Dict, out_path: str) -> Optional[str]:
@@ -1113,6 +1325,7 @@ def run_lambda_sensitivity_sweep(
     run_datasets: Dict,
     lambda_decays: Optional[Tuple[float, ...]] = None,
     overrides_enabled: bool = False,
+    max_users: int | None = None,
 ) -> None:
     """PRIORITY 4: sweep EMA decay λ from 0.0 to 1.0 (step 0.1) per dataset.
 
@@ -1135,6 +1348,7 @@ def run_lambda_sensitivity_sweep(
                 "behaviorguard",
                 dataset_name,
                 datasets[dataset_name],
+                max_users=max_users,
                 profile_builder=builder,
                 overrides_enabled=overrides_enabled,
             )
@@ -1182,7 +1396,11 @@ def convert_to_json_serializable(obj):
         return obj
 
 
-def run_evaluation(dataset_filter=None):
+def run_evaluation(
+    dataset_filter=None,
+    max_users: int | None = None,
+    apply_overrides: bool = True,
+):
     """Run full evaluation pipeline. dataset_filter: set of names or None for all."""
     global results
     results["metadata"]["evaluation_timestamp"] = datetime.now().isoformat()
@@ -1192,11 +1410,18 @@ def run_evaluation(dataset_filter=None):
         if dataset_filter
         else datasets
     )
+    overrides_enabled = apply_overrides
 
     # [3/7] Evaluate TurnShift (full system)
     print("\n[3/7] Evaluating TurnShift (full system)...")
     for dataset_name in run_datasets:
-        metrics, preds = evaluate_method("behaviorguard", dataset_name, datasets[dataset_name])
+        metrics, preds = evaluate_method(
+            "behaviorguard",
+            dataset_name,
+            datasets[dataset_name],
+            max_users=max_users,
+            overrides_enabled=overrides_enabled,
+        )
         if "behaviorguard" not in results["methods"]:
             results["methods"]["behaviorguard"] = {}
         results["methods"]["behaviorguard"][dataset_name] = {
@@ -1208,7 +1433,12 @@ def run_evaluation(dataset_filter=None):
     print("\n[4/7] Evaluating baselines...")
     for method in ["rule_based", "isolation_forest", "autoencoder", "content_safety"]:
         for dataset_name in run_datasets:
-            metrics, preds = evaluate_method(method, dataset_name, datasets[dataset_name])
+            metrics, preds = evaluate_method(
+                method,
+                dataset_name,
+                datasets[dataset_name],
+                max_users=max_users,
+            )
             if method not in results["methods"]:
                 results["methods"][method] = {}
             results["methods"][method][dataset_name] = {
@@ -1231,8 +1461,14 @@ def run_evaluation(dataset_filter=None):
         print(f"\n  Ablation: {ablation_name}")
         for dataset_name in run_datasets:
             metrics, preds = evaluate_method(
-                "behaviorguard", dataset_name, datasets[dataset_name],
-                enable_semantic=sem, enable_linguistic=ling, enable_temporal=temp
+                "behaviorguard",
+                dataset_name,
+                datasets[dataset_name],
+                max_users=max_users,
+                enable_semantic=sem,
+                enable_linguistic=ling,
+                enable_temporal=temp,
+                overrides_enabled=overrides_enabled,
             )
             if ablation_name not in results["ablations"]:
                 results["ablations"][ablation_name] = {}
@@ -1241,7 +1477,7 @@ def run_evaluation(dataset_filter=None):
                 "config": {"semantic": sem, "linguistic": ling, "temporal": temp}
             }
 
-    run_override_ablation_experiment(run_datasets)
+    run_override_ablation_experiment(run_datasets, max_users=max_users)
 
     # [6/7] Sensitivity level analysis
     print("\n[6/7] Running sensitivity level analysis...")
@@ -1255,12 +1491,17 @@ def run_evaluation(dataset_filter=None):
             enable_temporal_scoring=True,
             enable_linguistic_scoring=True,
             enable_semantic_scoring=True,
-            overrides_enabled=True,
+            overrides_enabled=overrides_enabled,
         )
 
         for dataset_name in run_datasets:
             metrics, preds = evaluate_method(
-                "behaviorguard", dataset_name, datasets[dataset_name], config=config
+                "behaviorguard",
+                dataset_name,
+                datasets[dataset_name],
+                max_users=max_users,
+                config=config,
+                overrides_enabled=overrides_enabled,
             )
             if sensitivity not in results["sensitivity_levels"]:
                 results["sensitivity_levels"][sensitivity] = {}
@@ -1269,7 +1510,11 @@ def run_evaluation(dataset_filter=None):
             }
 
     # [6b/7] Lambda sensitivity (EMA decay) across all datasets
-    run_lambda_sensitivity_sweep(run_datasets)
+    run_lambda_sensitivity_sweep(
+        run_datasets,
+        max_users=max_users,
+        overrides_enabled=overrides_enabled,
+    )
 
     # [7/7] Statistical significance tests
     print("\n[7/7] Computing statistical significance tests...")
@@ -1313,7 +1558,10 @@ def run_evaluation(dataset_filter=None):
     return results
 
 
-def run_evaluation_override_ablations_only(dataset_filter=None) -> Dict:
+def run_evaluation_override_ablations_only(
+    dataset_filter=None,
+    max_users: int | None = None,
+) -> Dict:
     """Run only the PRIORITY 1 override ablation matrix (EMA builder, faster path).
 
     overrides_on_full is computed inside the ablation with the canonical EMA builder,
@@ -1326,7 +1574,7 @@ def run_evaluation_override_ablations_only(dataset_filter=None) -> Dict:
         if dataset_filter
         else datasets
     )
-    run_override_ablation_experiment(run_datasets)
+    run_override_ablation_experiment(run_datasets, max_users=max_users)
     return results
 
 
@@ -1366,7 +1614,11 @@ def run_evaluation_diagnostic_harness_only(dataset_filter=None) -> Dict:
 ROOT = Path(__file__).resolve().parent
 
 
-def run_evaluation_lambda_sweep_only(dataset_filter=None) -> Dict:
+def run_evaluation_lambda_sweep_only(
+    dataset_filter=None,
+    max_users: int | None = None,
+    apply_overrides: bool = False,
+) -> Dict:
     """Run only the PRIORITY 4 λ sensitivity sweep (faster path)."""
     global results
     results["metadata"]["evaluation_timestamp"] = datetime.now().isoformat()
@@ -1375,22 +1627,64 @@ def run_evaluation_lambda_sweep_only(dataset_filter=None) -> Dict:
         if dataset_filter
         else datasets
     )
-    run_lambda_sensitivity_sweep(run_datasets)
+    run_lambda_sensitivity_sweep(
+        run_datasets,
+        max_users=max_users,
+        overrides_enabled=apply_overrides,
+    )
     return results
 
 
-# Run when executed directly
-if __name__ == "__main__":
+def _resolve_run_datasets(dataset_names: Optional[List[str]] = None) -> Dict:
+    if dataset_names is None:
+        return datasets
+    unknown = set(dataset_names) - set(datasets)
+    if unknown:
+        raise ValueError(f"Unknown dataset(s): {sorted(unknown)}")
+    return {k: v for k, v in datasets.items() if k in dataset_names}
+
+
+def _dataset_filter_from_args(args: argparse.Namespace):
+    if args.datasets is None:
+        return None
+    return set(args.datasets)
+
+
+def main(argv: Optional[List[str]] = None) -> None:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    apply_overrides = not args.disable_overrides
+    dataset_filter = _dataset_filter_from_args(args)
+
     if os.environ.get("BG_DIAGNOSTIC_HARNESS"):
         run_evaluation_diagnostic_harness_only(
-            dataset_filter=os.environ.get("BG_DIAGNOSTIC_DATASET")
+            dataset_filter=os.environ.get("BG_DIAGNOSTIC_DATASET") or dataset_filter
         )
     elif os.environ.get("BG_OVERRIDE_ABLATION_ONLY"):
-        run_evaluation_override_ablations_only()
+        run_evaluation_override_ablations_only(
+            dataset_filter=dataset_filter,
+            max_users=args.max_users,
+        )
     elif os.environ.get("BG_LAMBDA_SWEEP_ONLY"):
-        run_evaluation_lambda_sweep_only()
+        run_evaluation_lambda_sweep_only(
+            dataset_filter=dataset_filter,
+            max_users=args.max_users,
+            apply_overrides=apply_overrides,
+        )
+    elif args.override_ablation_test:
+        run_datasets = _resolve_run_datasets(args.datasets)
+        run_override_ablation_test(
+            run_datasets,
+            max_users=args.max_users,
+            split_tag=args.split_tag,
+        )
     else:
-        run_evaluation()
+        run_evaluation(
+            dataset_filter=dataset_filter,
+            max_users=args.max_users,
+            apply_overrides=apply_overrides,
+        )
+
     output_file = "full_evaluation_results.json"
     results_serializable = convert_to_json_serializable(results)
     with open(output_file, "w") as f:
@@ -1405,3 +1699,8 @@ if __name__ == "__main__":
     print(f"Sensitivity levels: {len(results['sensitivity_levels'])}")
     print(f"Statistical tests: {len(results['statistical_tests'])}")
     print(f"\n[OK] Full results saved to {output_file}")
+
+
+# Run when executed directly
+if __name__ == "__main__":
+    main()
