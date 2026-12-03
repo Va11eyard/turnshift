@@ -1,0 +1,114 @@
+{
+  "description": "A1/A3 controls for the sequential ATO study (cusum_embed, detection at FA=1/1000 with 95% bootstrap CI)",
+  "provenance": {
+    "topicmatched": "tools/build_ato_control_topicmatched.py + scripts/sequential_ato_study.py --with-null-control",
+    "evasion_paraphrase": "tools/build_ato_control_evasion.py + scripts/sequential_ato_study.py",
+    "mimicry": "results/primary/sequential_ato_study_mimicry.json (nearest-centroid donor)"
+  },
+  "corpora": {
+    "personachat": {
+      "random": {
+        "episode_auc": 0.9736,
+        "auc_ci95": [
+          0.9628,
+          0.9829
+        ],
+        "detection_rate_fa1": 0.63,
+        "det_ci95": [
+          0.5767,
+          0.6833
+        ],
+        "median_delay": 4.0,
+        "window_embed_auc": 0.9175
+      },
+      "placebo_rate_fa1": 0.0072,
+      "topicmatched": {
+        "episode_auc": 0.9686,
+        "auc_ci95": [
+          0.9565,
+          0.9788
+        ],
+        "detection_rate_fa1": 0.62,
+        "det_ci95": [
+          0.5633,
+          0.6701
+        ],
+        "median_delay": 5.0,
+        "window_embed_auc": 0.5405
+      },
+      "mimicry_nearest_centroid": {
+        "episode_auc": 0.8704,
+        "auc_ci95": [
+          0.8457,
+          0.8941
+        ],
+        "detection_rate_fa1": 0.35,
+        "det_ci95": [
+          0.2967,
+          0.4033
+        ],
+        "median_delay": 4.0,
+        "window_embed_auc": null
+      },
+      "evasion_paraphrase": {
+        "episode_auc": 0.9725,
+        "auc_ci95": [
+          0.961,
+          0.9821
+        ],
+        "detection_rate_fa1": 0.6333,
+        "det_ci95": [
+          0.58,
+          0.6867
+        ],
+        "median_delay": 5.0,
+        "window_embed_auc": 0.5477
+      }
+    },
+    "bst": {
+      "random": {
+        "episode_auc": 0.9,
+        "auc_ci95": [
+          0.8787,
+          0.9192
+        ],
+        "detection_rate_fa1": 0.35,
+        "det_ci95": [
+          0.2967,
+          0.4033
+        ],
+        "median_delay": 5.0,
+        "window_embed_auc": 0.8458
+      },
+      "placebo_rate_fa1": 0.0011,
+      "topicmatched": {
+        "episode_auc": 0.8569,
+        "auc_ci95": [
+          0.8323,
+          0.8808
+        ],
+        "detection_rate_fa1": 0.2567,
+        "det_ci95": [
+          0.2067,
+          0.3067
+        ],
+        "median_delay": 5.0,
+        "window_embed_auc": 0.5943
+      },
+      "evasion_paraphrase": {
+        "episode_auc": 0.8993,
+        "auc_ci95": [
+          0.8778,
+          0.9183
+        ],
+        "detection_rate_fa1": 0.3467,
+        "det_ci95": [
+          0.2933,
+          0.4
+        ],
+        "median_delay": 5.0,
+        "window_embed_auc": 0.6533
+      }
+    }
+  }
+}

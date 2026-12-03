@@ -1,0 +1,611 @@
+{
+  "protocol": {
+    "dataset": "blended_skill_talk_ato_episodes_evasion_paraphrase.json",
+    "seed": 42,
+    "cusum_kappa": 0.5,
+    "window_w": 5,
+    "lambda_decay": 0.5,
+    "n_streams": 3020,
+    "n_episodes": 300,
+    "verifier_negatives_ratio": 5,
+    "fa_definition": "alarm on a benign stream or before episode start; rate per 1000 benign messages",
+    "delay_definition": "1-based index of first alarm within the episode window"
+  },
+  "detectors": {
+    "cusum_stylo": {
+      "episode_auc": 0.759,
+      "episode_auc_ci95": [
+        0.7306,
+        0.7883
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 119.6361,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.0767,
+          "detection_rate_ci95": [
+            0.05,
+            0.1067
+          ],
+          "n_detected": 23,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 5.13
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 104.6721,
+          "actual_fa_per_1000": 1.01,
+          "n_false_alarms": 14,
+          "detection_rate": 0.0967,
+          "detection_rate_ci95": [
+            0.0633,
+            0.13
+          ],
+          "n_detected": 29,
+          "n_pre_episode_alarms": 3,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.41
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 90.571,
+          "actual_fa_per_1000": 2.02,
+          "n_false_alarms": 28,
+          "detection_rate": 0.1033,
+          "detection_rate_ci95": [
+            0.07,
+            0.1367
+          ],
+          "n_detected": 31,
+          "n_pre_episode_alarms": 6,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.48
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 68.1551,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.1333,
+          "detection_rate_ci95": [
+            0.0967,
+            0.1733
+          ],
+          "n_detected": 40,
+          "n_pre_episode_alarms": 11,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.4
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 51.3536,
+          "actual_fa_per_1000": 10.029,
+          "n_false_alarms": 139,
+          "detection_rate": 0.16,
+          "detection_rate_ci95": [
+            0.1233,
+            0.2033
+          ],
+          "n_detected": 48,
+          "n_pre_episode_alarms": 21,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.35
+        }
+      ]
+    },
+    "cusum_embed": {
+      "episode_auc": 0.8993,
+      "episode_auc_ci95": [
+        0.8778,
+        0.9183
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 7.406,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.2867,
+          "detection_rate_ci95": [
+            0.2367,
+            0.34
+          ],
+          "n_detected": 86,
+          "n_pre_episode_alarms": 0,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 5.24
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 6.4805,
+          "actual_fa_per_1000": 1.01,
+          "n_false_alarms": 14,
+          "detection_rate": 0.3467,
+          "detection_rate_ci95": [
+            0.2933,
+            0.4
+          ],
+          "n_detected": 104,
+          "n_pre_episode_alarms": 0,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.99
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 5.4516,
+          "actual_fa_per_1000": 2.02,
+          "n_false_alarms": 28,
+          "detection_rate": 0.4667,
+          "detection_rate_ci95": [
+            0.41,
+            0.52
+          ],
+          "n_detected": 140,
+          "n_pre_episode_alarms": 0,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.8
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 4.3209,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.55,
+          "detection_rate_ci95": [
+            0.4967,
+            0.6033
+          ],
+          "n_detected": 165,
+          "n_pre_episode_alarms": 4,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.18
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 3.4701,
+          "actual_fa_per_1000": 10.029,
+          "n_false_alarms": 139,
+          "detection_rate": 0.59,
+          "detection_rate_ci95": [
+            0.5333,
+            0.6433
+          ],
+          "n_detected": 177,
+          "n_pre_episode_alarms": 13,
+          "median_delay_msgs": 3.0,
+          "mean_delay_msgs": 3.73
+        }
+      ]
+    },
+    "cusum_combined": {
+      "episode_auc": 0.796,
+      "episode_auc_ci95": [
+        0.7696,
+        0.8206
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 60.2465,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.08,
+          "detection_rate_ci95": [
+            0.0533,
+            0.1133
+          ],
+          "n_detected": 24,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.83
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 52.5048,
+          "actual_fa_per_1000": 1.01,
+          "n_false_alarms": 14,
+          "detection_rate": 0.1067,
+          "detection_rate_ci95": [
+            0.0733,
+            0.1433
+          ],
+          "n_detected": 32,
+          "n_pre_episode_alarms": 2,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.28
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 45.7521,
+          "actual_fa_per_1000": 2.02,
+          "n_false_alarms": 28,
+          "detection_rate": 0.1133,
+          "detection_rate_ci95": [
+            0.08,
+            0.15
+          ],
+          "n_detected": 34,
+          "n_pre_episode_alarms": 6,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.56
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 34.1428,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.1467,
+          "detection_rate_ci95": [
+            0.1067,
+            0.19
+          ],
+          "n_detected": 44,
+          "n_pre_episode_alarms": 11,
+          "median_delay_msgs": 4.5,
+          "mean_delay_msgs": 4.64
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 25.6052,
+          "actual_fa_per_1000": 10.029,
+          "n_false_alarms": 139,
+          "detection_rate": 0.1767,
+          "detection_rate_ci95": [
+            0.1367,
+            0.22
+          ],
+          "n_detected": 53,
+          "n_pre_episode_alarms": 22,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.43
+        }
+      ]
+    },
+    "permsg_combined": {
+      "episode_auc": 0.7452,
+      "episode_auc_ci95": [
+        0.7174,
+        0.7713
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 50.0208,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.0133,
+          "detection_rate_ci95": [
+            0.0033,
+            0.0267
+          ],
+          "n_detected": 4,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 3.5,
+          "mean_delay_msgs": 3.5
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 43.8798,
+          "actual_fa_per_1000": 1.01,
+          "n_false_alarms": 14,
+          "detection_rate": 0.0133,
+          "detection_rate_ci95": [
+            0.0033,
+            0.0267
+          ],
+          "n_detected": 4,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 3.5,
+          "mean_delay_msgs": 3.5
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 39.1986,
+          "actual_fa_per_1000": 2.02,
+          "n_false_alarms": 28,
+          "detection_rate": 0.0233,
+          "detection_rate_ci95": [
+            0.0067,
+            0.04
+          ],
+          "n_detected": 7,
+          "n_pre_episode_alarms": 3,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.29
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 29.6263,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.08,
+          "detection_rate_ci95": [
+            0.0533,
+            0.1133
+          ],
+          "n_detected": 24,
+          "n_pre_episode_alarms": 7,
+          "median_delay_msgs": 4.5,
+          "mean_delay_msgs": 4.5
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 24.4709,
+          "actual_fa_per_1000": 10.029,
+          "n_false_alarms": 139,
+          "detection_rate": 0.11,
+          "detection_rate_ci95": [
+            0.0767,
+            0.1467
+          ],
+          "n_detected": 33,
+          "n_pre_episode_alarms": 21,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.61
+        }
+      ]
+    },
+    "permsg_bg": {
+      "episode_auc": 0.8081,
+      "episode_auc_ci95": [
+        0.7864,
+        0.8268
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 0.5663,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.0033,
+          "detection_rate_ci95": [
+            0.0,
+            0.01
+          ],
+          "n_detected": 1,
+          "n_pre_episode_alarms": 0,
+          "median_delay_msgs": 10.0,
+          "mean_delay_msgs": 10.0
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 0.562,
+          "actual_fa_per_1000": 0.866,
+          "n_false_alarms": 12,
+          "detection_rate": 0.0067,
+          "detection_rate_ci95": [
+            0.0,
+            0.0167
+          ],
+          "n_detected": 2,
+          "n_pre_episode_alarms": 0,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 5.0
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 0.557,
+          "actual_fa_per_1000": 1.948,
+          "n_false_alarms": 27,
+          "detection_rate": 0.0133,
+          "detection_rate_ci95": [
+            0.0033,
+            0.0267
+          ],
+          "n_detected": 4,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 3.0,
+          "mean_delay_msgs": 3.75
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 0.5457,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.0333,
+          "detection_rate_ci95": [
+            0.0133,
+            0.0533
+          ],
+          "n_detected": 10,
+          "n_pre_episode_alarms": 5,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.6
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 0.537,
+          "actual_fa_per_1000": 9.596,
+          "n_false_alarms": 133,
+          "detection_rate": 0.0933,
+          "detection_rate_ci95": [
+            0.0633,
+            0.1267
+          ],
+          "n_detected": 28,
+          "n_pre_episode_alarms": 13,
+          "median_delay_msgs": 4.0,
+          "mean_delay_msgs": 4.61
+        }
+      ]
+    },
+    "window_embed": {
+      "episode_auc": 0.6533,
+      "episode_auc_ci95": [
+        0.6227,
+        0.6824
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 7.5229,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.0033,
+          "detection_rate_ci95": [
+            0.0,
+            0.01
+          ],
+          "n_detected": 1,
+          "n_pre_episode_alarms": 2,
+          "median_delay_msgs": 6.0,
+          "mean_delay_msgs": 6.0
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 6.5194,
+          "actual_fa_per_1000": 1.01,
+          "n_false_alarms": 14,
+          "detection_rate": 0.0033,
+          "detection_rate_ci95": [
+            0.0,
+            0.01
+          ],
+          "n_detected": 1,
+          "n_pre_episode_alarms": 5,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 5.0
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 5.5356,
+          "actual_fa_per_1000": 2.02,
+          "n_false_alarms": 28,
+          "detection_rate": 0.0233,
+          "detection_rate_ci95": [
+            0.0067,
+            0.04
+          ],
+          "n_detected": 7,
+          "n_pre_episode_alarms": 6,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 5.0
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 4.6833,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.0367,
+          "detection_rate_ci95": [
+            0.0167,
+            0.0567
+          ],
+          "n_detected": 11,
+          "n_pre_episode_alarms": 10,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.64
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 3.9344,
+          "actual_fa_per_1000": 10.029,
+          "n_false_alarms": 139,
+          "detection_rate": 0.08,
+          "detection_rate_ci95": [
+            0.0533,
+            0.1133
+          ],
+          "n_detected": 24,
+          "n_pre_episode_alarms": 13,
+          "median_delay_msgs": 5.0,
+          "mean_delay_msgs": 4.75
+        }
+      ]
+    },
+    "verifier_lr": {
+      "episode_auc": 0.8283,
+      "episode_auc_ci95": [
+        0.8083,
+        0.8485
+      ],
+      "n_benign_messages": 13860,
+      "operating_points": [
+        {
+          "target_fa_per_1000": 0.5,
+          "threshold": 1.0,
+          "actual_fa_per_1000": 0.505,
+          "n_false_alarms": 7,
+          "detection_rate": 0.0067,
+          "detection_rate_ci95": [
+            0.0,
+            0.0167
+          ],
+          "n_detected": 2,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 3.5,
+          "mean_delay_msgs": 3.5
+        },
+        {
+          "target_fa_per_1000": 1.0,
+          "threshold": 0.9999,
+          "actual_fa_per_1000": 1.01,
+          "n_false_alarms": 14,
+          "detection_rate": 0.02,
+          "detection_rate_ci95": [
+            0.0067,
+            0.0367
+          ],
+          "n_detected": 6,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 3.5,
+          "mean_delay_msgs": 4.17
+        },
+        {
+          "target_fa_per_1000": 2.0,
+          "threshold": 0.9996,
+          "actual_fa_per_1000": 2.02,
+          "n_false_alarms": 28,
+          "detection_rate": 0.0467,
+          "detection_rate_ci95": [
+            0.0267,
+            0.07
+          ],
+          "n_detected": 14,
+          "n_pre_episode_alarms": 1,
+          "median_delay_msgs": 3.0,
+          "mean_delay_msgs": 3.93
+        },
+        {
+          "target_fa_per_1000": 5.0,
+          "threshold": 0.9985,
+          "actual_fa_per_1000": 5.051,
+          "n_false_alarms": 70,
+          "detection_rate": 0.11,
+          "detection_rate_ci95": [
+            0.0767,
+            0.1467
+          ],
+          "n_detected": 33,
+          "n_pre_episode_alarms": 5,
+          "median_delay_msgs": 3.0,
+          "mean_delay_msgs": 3.88
+        },
+        {
+          "target_fa_per_1000": 10.0,
+          "threshold": 0.9966,
+          "actual_fa_per_1000": 10.029,
+          "n_false_alarms": 139,
+          "detection_rate": 0.1667,
+          "detection_rate_ci95": [
+            0.1267,
+            0.21
+          ],
+          "n_detected": 50,
+          "n_pre_episode_alarms": 10,
+          "median_delay_msgs": 3.0,
+          "mean_delay_msgs": 3.54
+        }
+      ]
+    }
+  }
+}
