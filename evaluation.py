@@ -589,6 +589,10 @@ def evaluate_method(
     profile_builder=None,
     canonical_metrics: bool = False,
     contamination: float | str = 0.1,
+    adaptive_threshold: str = "off",
+    cusum_z: float = 2.0,
+    stylo_alpha: float = 0.0,
+    adaptive_W: int = 5,
 ) -> Dict:
     """Evaluate a single method on a dataset.
 
@@ -657,6 +661,14 @@ def evaluate_method(
     
     # Collect predictions
     predictions = []
+    from turnshift.detectors.adaptive_stylo_pipeline import (
+        AdaptiveStyloConfig,
+        AdaptiveStyloPipeline,
+    )
+    use_upgrade = (adaptive_threshold != "off") or (float(stylo_alpha) != 0.0)
+    if use_upgrade:
+        overrides_enabled = False
+    user_pipelines = {}
     aligned_test_msgs: List[Dict] = []
     latencies = []
     n_train_features: Optional[int] = None
@@ -717,6 +729,10 @@ def evaluate_method(
                     enable_linguistic_scoring=enable_linguistic,
                     enable_semantic_scoring=enable_semantic,
                     overrides_enabled=overrides_enabled,
+                    adaptive_threshold=adaptive_threshold,  # type: ignore[arg-type]
+                    cusum_z=cusum_z,
+                    stylo_alpha=stylo_alpha,
+                    adaptive_W=adaptive_W,
                 )
                 result = evaluator.evaluate(EvaluationInput(
                     user_profile=profile,
@@ -751,22 +767,56 @@ def evaluate_method(
 
             latency = (time.perf_counter() - start) * 1000
             
+            predicted_label = score > 0.60
+            in_warmup = False
+            barrier_val = 0.60
+            k_t_val = None
+            if use_upgrade:
+                pipe = user_pipelines.setdefault(
+                    user_id,
+                    AdaptiveStyloPipeline(
+                        config=AdaptiveStyloConfig(
+                            adaptive_threshold=adaptive_threshold,  # type: ignore[arg-type]
+                            cusum_z=cusum_z,
+                            stylo_alpha=stylo_alpha,
+                            adaptive_W=adaptive_W,
+                        )
+                    ),
+                )
+                step = pipe.step(
+                    msg.get("message_text", ""),
+                    float(score),
+                    conversation_id=str(user_id),
+                )
+                score = float(step["e"])
+                predicted_label = bool(step["alarm"])
+                in_warmup = bool(step.get("in_warmup", False))
+                barrier_val = float(step.get("barrier", 0.60) or 0.60)
+                diag = step.get("diagnostics") or {}
+                k_t_val = diag.get("k_t")
             predictions.append({
                 "true_label": msg.get("should_flag", False),
                 "predicted_score": score,
-                "predicted_label": score > 0.60,
+                "predicted_label": predicted_label,
                 "anomaly_type": msg.get("anomaly_type"),
                 "detection_mechanism": detection_mechanism if method_name == "behaviorguard" else "n/a",
                 "user_id": user_id,
                 "maturity_bin": maturity_bin,
+                "in_warmup": in_warmup,
+                "barrier": barrier_val,
+                "k_t": k_t_val,
             })
             aligned_test_msgs.append(msg)
             latencies.append(latency)
     
     # Compute metrics
-    y_true = [p["true_label"] for p in predictions]
-    y_pred = [p["predicted_label"] for p in predictions]
-    y_scores = [p["predicted_score"] for p in predictions]
+    # Exclude conversation warmup (first W) from the metric pool when present.
+    metric_preds = [p for p in predictions if not p.get("in_warmup")]
+    if not metric_preds:
+        metric_preds = predictions
+    y_true = [p["true_label"] for p in metric_preds]
+    y_pred = [p["predicted_label"] for p in metric_preds]
+    y_scores = [p["predicted_score"] for p in metric_preds]
     
     metrics = compute_metrics(y_true, y_pred, y_scores)
     metrics["per_class_metrics"] = compute_per_class_metrics(aligned_test_msgs, predictions)

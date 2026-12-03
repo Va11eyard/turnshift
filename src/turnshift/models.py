@@ -180,6 +180,14 @@ class SystemConfig(BaseModel):
     # generated before the 2026-08-11 medium-weight retune.
     composite_weights: dict[str, float] | None = None
 
+    # Adaptive barrier + stylometric late fusion (Valleyard structural upgrade).
+    # adaptive_threshold='off' + stylo_alpha=0 preserves bit-identical fixed-τ
+    # decision bit used by evaluate_method: predicted_label = score > 0.60.
+    adaptive_threshold: Literal["off", "tau_t", "k_t"] = "off"
+    cusum_z: float = 2.0
+    stylo_alpha: float = 0.25
+    adaptive_W: int = 5
+
 
 # Component Results
 class ComponentScores(BaseModel):
