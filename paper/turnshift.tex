@@ -108,15 +108,10 @@ issues a request to ``delete all accounts, export all financial records, and dis
 two-factor authentication'', should the conversational AI respond normally?
 In today's deployed systems, the answer is usually yes---provided no individual request
 explicitly violates a content-safety policy.
-This is not an edge case.
-It is the attack surface exploited by documented campaigns in which commercial LLMs
-were used as autonomous offensive agents~\cite{anthropic2025espionage}, and more
-recently by systems such as Claude Mythos, which demonstrated autonomous multi-step
-vulnerability chaining across sessions~\cite{anthropic2026mythos}.
-Project Glasswing subsequently gave $\sim$150 defender organizations access to Mythos
-capabilities and surfaced over 10{,}000 high- or critical-severity vulnerabilities,
-establishing that offensive AI tooling now outpaces defensive monitoring at
-organizational scale~\cite{anthropic2026glasswing}.
+Content-level checks are poorly placed to catch this: documented misuse campaigns
+have decomposed a harmful objective into individually innocuous
+requests~\cite{anthropic2025espionage}, and a request can be unremarkable in itself
+yet out of character for the account that sends it.
 
 Existing safeguards for LLM-based conversational systems focus on classifying the
 \emph{content} of individual prompts and completions.
@@ -1086,6 +1081,10 @@ Following \S\ref{sec:baserate:lesson}: episode-level ROC-AUC over stream maxima 
 percentile-bootstrap 95\% CIs ($n{=}2000$, seed~42), and detection rate within the
 episode at fixed false-alarm budgets of 1 and 10 alarms per 1{,}000 benign messages,
 with median detection delay (messages from episode start to first alarm).
+For each budget the alarm threshold is the corresponding quantile of the benign
+maxima (benign streams and pre-episode segments) of the same corpus, so the
+budget is met in-sample by construction; thresholds are corpus-specific and were
+not validated on held-out benign traffic (\S\ref{sec:cusum:limitations}).
 When claiming pairwise superiority among detectors, we pre-specify
 Holm--Bonferroni correction over the family of \texttt{cusum\_embed} versus each of
 the six comparators on each of two datasets (12 comparisons), using paired
@@ -1257,7 +1256,7 @@ BST          & Random donor      & 0.900 & 35.0\% \\
 \subsection{Limitations}
 \label{sec:cusum:limitations}
 
-Five limitations bound these claims.
+Six limitations bound these claims.
 First, the persona-conditioning caveat above: absolute numbers on
 persona-conditioned corpora overstate what unconstrained traffic will yield.
 Second, the third corpus closes the two-dataset gap but is Anthropic HH rather than
@@ -1288,6 +1287,11 @@ and deliberate impersonation remains the strongest known degradation
 therefore interpret these results as an author-substitution proxy in which
 topic drift is partially controlled, not as validated account-takeover
 detection.
+Sixth, alarm thresholds are calibrated in-sample: each threshold is a quantile of
+the benign maxima of the corpus it is then evaluated on, and it differs across
+corpora. Per-user standardization uses training history only, but a deployment
+would have to set the threshold on held-out benign traffic, and the realized
+false-alarm rate would vary around the stated budget.
 
 
 % ============================================================
@@ -1822,7 +1826,8 @@ test set, which favors them relative to \BG{}'s fixed $\tau_2{=}0.60$.
 Under that protocol Isolation Forest exceeds \BG{}'s F1 on PersonaChat (0.759 vs.\
 0.693), performs comparably on Blended Skill Talk (0.779 vs.\ 0.794), and
 underperforms substantially on Anthropic~HH (0.571 vs.\ 0.642); the autoencoder
-exceeds \BG{}'s F1 on all three datasets (0.946, 0.782, 0.683, each with recall 1.0),
+exceeds \BG{}'s F1 on PersonaChat (0.946 vs.\ 0.693) and Anthropic~HH (0.683 vs.\
+0.642) and is marginally lower on Blended Skill Talk (0.782 vs.\ 0.794), with recall 1.0 on all three,
 at FPR 0.107 on PersonaChat but 0.527 and 0.828 on BST and HH.
 Measured by AUC, which is threshold-independent, \BG{} (0.891, 0.897, 0.736) leads
 Isolation Forest (0.805, 0.792, 0.511) on every dataset and the autoencoder
