@@ -8,7 +8,7 @@ per-user embedding residuals.
 [![CI](https://github.com/Va11eyard/turnshift/actions/workflows/ci.yml/badge.svg)](https://github.com/Va11eyard/turnshift/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 Code: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636275.svg)](https://doi.org/10.5281/zenodo.22636275)
-Paper: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636671.svg)](https://doi.org/10.5281/zenodo.22636671)
+Paper (preprint, not peer reviewed): [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636671.svg)](https://doi.org/10.5281/zenodo.22636671)
 [![Citation](https://img.shields.io/badge/citation-CITATION.cff-blue)](CITATION.cff)
 
 TurnShift maintains a per-user embedding centroid (EMA) and a CUSUM statistic
@@ -19,8 +19,9 @@ and **0.900** on Blended Skill Talk. At a false-alarm budget of 1 per 1,000
 benign messages, detection is **63.0%** / **35.0%** with median delay **4** /
 **5** messages. A length-matched placebo that continues CUSUM from the same
 pre-episode state but feeds bootstrap-resampled *same-author* residuals
-detects at **0.7%** / **0.1%**, which is the evidence that the signal is
-authorship change rather than stream length. Per-message detectors, including
+detects at **0.7%** / **0.1%**, which rules out stream length as the sole
+explanation. Donor swaps also change topic, so the placebo does not isolate
+authorship from topical drift. Per-message detectors, including
 the composite scorer from an earlier protocol, detect at most **1.7%** of the
 same episodes at the same budget.
 
@@ -81,6 +82,9 @@ to be read last.
   CUSUM intended as a poisoning defense failed (AUC ≈ 0.55).
 - **Persona-conditioning.** PersonaChat likely inflates detectability. Anthropic
   HH organic streams are a lower bound (AUC 0.795 / 20.0% detection).
+- **Topic confounding.** Donor substitution changes both author and topic. The
+  length-matched placebo controls stream length, not topic, so the results are an
+  author-substitution proxy, not validated account-takeover detection.
 - **Adaptive evasion is unevaluated.** Paraphrase, threshold probing, and
   knowledgeable profile poisoning are out of scope.
 - **Text-only.** No voice, keystroke timing, or device fingerprinting.
@@ -142,4 +146,5 @@ https://doi.org/10.5281/zenodo.22636671
 
 ## License
 
-MIT
+MIT for the original code. Third-party datasets and model weights retain their own
+terms; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

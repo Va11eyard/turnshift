@@ -3,14 +3,24 @@
 `turnshift.tex` is the LaTeX source for the arXiv submission:
 
 > **TurnShift: Sequential Detection of Mid-Conversation Author Substitution via Behavioral User Profiling**
-> Dinmukhammed Mynzhassar — Independent Research, February 2026
+> Dinmukhammed Mynzhassar — Independent Research, 2026
 > arXiv: cs.CR (primary), cs.CL, cs.LG
+>
+> **Preprint, not peer reviewed.**
+>
+> **Build status (2026-10-22):** the checked-in PDF predates this revision. Run
+> `tectonic turnshift.tex` before posting the arXiv version.
 
 The paper is archived at
 [https://doi.org/10.5281/zenodo.22636671](https://doi.org/10.5281/zenodo.22636671)
 (PDF and LaTeX source). The v1.0.1 code and evaluation artifacts are archived at
 [https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275).
 See [`CITATION.cff`](../CITATION.cff) for citation metadata.
+
+The primary-table score export and its user-clustered bootstrap intervals are in
+`paper/data/primary_table_scores.csv` and `paper/data/primary_table_ci.json`,
+produced by `scripts/export_primary_table_scores.py` and
+`scripts/primary_table_ci.py`.
 
 ---
 

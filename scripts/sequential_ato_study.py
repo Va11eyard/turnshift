@@ -87,6 +87,28 @@ DATASET_PATHS = {
         "cache": ROOT / "results" / "sequential_ato_scores_bst_mimicry.npz",
         "out": ROOT / "results" / "primary" / "sequential_ato_study_bst_mimicry.json",
     },
+    # A1 topic-matched donor control (authorship vs topic isolation)
+    "personachat_topicmatched": {
+        "dataset": ROOT / "datasets" / "personachat_ato_episodes_topicmatched.json",
+        "cache": ROOT / "results" / "primary" / "sequential_ato_scores_personachat_topicmatched.npz",
+        "out": ROOT / "results" / "primary" / "sequential_ato_study_personachat_topicmatched.json",
+    },
+    "bst_topicmatched": {
+        "dataset": ROOT / "datasets" / "blended_skill_talk_ato_episodes_topicmatched.json",
+        "cache": ROOT / "results" / "primary" / "sequential_ato_scores_bst_topicmatched.npz",
+        "out": ROOT / "results" / "primary" / "sequential_ato_study_bst_topicmatched.json",
+    },
+    # A3 surface-paraphrase evasion variant
+    "personachat_evasion_paraphrase": {
+        "dataset": ROOT / "datasets" / "personachat_ato_episodes_evasion_paraphrase.json",
+        "cache": ROOT / "results" / "primary" / "sequential_ato_scores_personachat_evasion_paraphrase.npz",
+        "out": ROOT / "results" / "primary" / "sequential_ato_study_personachat_evasion_paraphrase.json",
+    },
+    "bst_evasion_paraphrase": {
+        "dataset": ROOT / "datasets" / "blended_skill_talk_ato_episodes_evasion_paraphrase.json",
+        "cache": ROOT / "results" / "primary" / "sequential_ato_scores_bst_evasion_paraphrase.npz",
+        "out": ROOT / "results" / "primary" / "sequential_ato_study_bst_evasion_paraphrase.json",
+    },
     "wildchat": {
         "dataset": ROOT / "datasets" / "wildchat_ato_episodes.json",
         "cache": ROOT / "results" / "sequential_ato_scores_wildchat.npz",

@@ -60,3 +60,13 @@ They are not softened here.
     0.794 / 0.642. At the full holdout's 0.29% prevalence the identical
     configuration collapses to F1 = 0.008 with a 31.1% false-positive rate.
     See `results/archived-per-message-study/`.
+
+12. **Topic confounding (bounded by control).** Donor substitution changes both
+    author and topic. The length-matched placebo controls stream length, not
+    topic. The topic-matched donor control
+    (`tools/build_ato_control_topicmatched.py`,
+    `results/primary/topic_control_summary.json`) holds context approximately
+    fixed: detection stays at 62.0%/25.7% versus 63.0%/35.0% with random
+    donors, so the signal is predominantly authorship. The match is
+    approximate, real incident data is still required, and style-matched
+    donors remain the strongest known degradation (63% to 35%).

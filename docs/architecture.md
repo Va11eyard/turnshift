@@ -386,7 +386,7 @@ Returns precision, recall, F1, accuracy, confusion matrix (TP/TN/FP/FN), FPR/FNR
 | `RuleBasedDetector` | Keywords, regex, rate limits |
 | `IsolationForestBaseline` | sklearn IF on feature vectors |
 | `AutoencoderBaseline` | PyTorch MLP reconstruction error |
-| `ContentSafetyBaseline` | Llama-Guard-style hazard taxonomy (no user profile) |
+| `ContentSafetyBaseline` | Keyword/regex hazard taxonomy inspired by Llama Guard (no user profile; regex proxy, not the Llama Guard model) |
 
 ### Two dataset families
 

@@ -1,5 +1,5 @@
 % ============================================================
-%  TurnShift — IEEE conference submission
+%  TurnShift — arXiv preprint (cs.CR; cross-list cs.CL, cs.LG)
 %  Compile:   tectonic turnshift.tex
 % ============================================================
 \documentclass[conference]{IEEEtran}
@@ -19,6 +19,8 @@
 \usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{url}
+\usepackage{xurl}
+\Urlmuskip=0mu plus 1mu
 
 % ── Hyperref colours ─────────────────────────────────────────
 \hypersetup{
@@ -56,60 +58,37 @@
   Astana, Kazakhstan\\
   mynzhasardimash@gmail.com\\
   \IEEEauthorrefmark{1}\url{https://github.com/Va11eyard/turnshift}}
+\thanks{Preprint, not peer reviewed. DOI:
+\url{https://doi.org/10.5281/zenodo.22636671}. Code:
+\url{https://github.com/Va11eyard/turnshift}.}
 }
 \maketitle
 
 % ── Abstract ─────────────────────────────────────────────────
 \begin{abstract}
-Large language models deployed in conversational systems face a class of threats that
-content-based safety mechanisms cannot adequately address: multi-turn request sequences
-that appear benign in isolation yet pursue account takeover, credential harvesting, or
-social engineering when aggregated across a user's interaction history.
-Recent autonomous offensive AI systems demonstrate that adversarial intent can be
-distributed across individually innocuous conversational turns, evading per-request
-content filters.
-
-We introduce \BG{}, to our knowledge the first system adapting behavioral profiling
-methods (UEBA-style online baselines) to conversational-LLM anomaly detection with
-emphasis on sequential detection.
-\BG{} profiles each user via exponential moving average (EMA) embedding centroids,
-online linguistic statistics, and temporal session patterns; it operates at the
-embedding layer without modifying model weights or requiring LLM inference at
-detection time, and routes flagged requests through tiered response policies driven
-by a learned composite of semantic, linguistic, and temporal deviation scores.
-
-A first-pass evaluation on three conversational benchmarks---PersonaChat, Blended
-Skill Talk, and Anthropic HH---augmented with injected adversarial sequences
-suggested strong per-message performance (F1 of 0.693, 0.794, and 0.642 at a fixed
-threshold, overrides disabled).
-Re-evaluation at realistic anomaly prevalence, however, shows that these figures are
-an artifact of positive-enriched sampling: on the full PersonaChat holdout
-(10{,}165 messages, 29 positives, 0.29\% prevalence) the same configuration collapses
-to F1 $= 0.008$ (precision 0.004) with a 31.1\% false-positive rate.
-We analyze this \emph{base-rate evaluation artifact}---a weakly discriminative
-composite (ROC-AUC 0.66) flags 31\% of benign messages at the fixed threshold, which
-is invisible at 48\% sample prevalence but catastrophic at realistic base rates---and argue that
-fixed-threshold F1 on enriched samples should not be reported for rare-event
-detectors.
-
-We then show that the underlying behavioral signal is real but too weak for
-per-message thresholding, and that it is recovered by \emph{sequential accumulation}:
-a CUSUM statistic over per-user embedding residuals detects mid-conversation author
-substitution (an account-takeover proxy) with AUC 0.974 and 63.0\% episode detection
-at a false-alarm budget of 1 per 1{,}000 benign messages on PersonaChat (median delay
-4 messages), and AUC 0.900 with 35.0\% detection on Blended Skill Talk, where the
-degradation quantifies PersonaChat's persona-conditioning advantage.
-A length-matched placebo control (null detection 0.7\% and 0.1\% respectively)
-confirms the signal is authorship change, not a stream-length artifact.
-Per-message detectors---including \BG{}'s own composite---detect at most 1.7\% of the
-same episodes at the same false-alarm budget.
-
-The contribution of this paper is therefore twofold: a diagnosed evaluation
-methodology failure that we believe is common in sparse behavioral anomaly detection,
-and evidence across two datasets, with a null-hypothesis control, that
-cross-session behavioral security should be framed as sequential (episode-level)
-detection rather than per-message classification.
-Validation on real-world adversarial corpora remains future work.
+Conversational safety systems classify individual messages, yet account takeover and
+social engineering unfold across turns. Per-message detectors are also evaluated on
+positive-enriched samples, which hides catastrophic false-positive rates at deployment
+prevalence. We quantify this base-rate artifact: a learned composite with F1 $=0.693$
+on an enriched PersonaChat sample collapses to F1 $=0.008$ (precision $0.004$,
+31.1\% false-positive rate) on the full 10{,}165-message holdout at 0.29\% prevalence.
+We then present \BG{}, a model-agnostic hybrid detector that combines per-user
+exponential-moving-average embedding profiles, a composite deviation score, sparse
+operating-point overrides, and CUSUM accumulation. On the primary Blended Skill Talk
+and Anthropic-HH slices, the hybrid reaches AUROC $0.723$/$0.740$, PR-AUC
+$0.495$/$0.386$, and recall at 1\% false-positive rate $0.405$/$0.318$. A sequential
+CUSUM variant detects mid-conversation author substitution with episode AUC
+$0.974$/$0.900$/$0.795$ on PersonaChat/BST/Anthropic-HH and
+$63.0\%$/$35.0\%$/$20.0\%$ detection at one false alarm per 1{,}000 benign messages
+(median delay $4$/$5$/$5.5$). A length-matched placebo detects $0.7\%$/$0.1\%$/$1.17\%$, and a topic-matched
+donor control holds context approximately fixed while detection stays at
+$62.0\%$/$25.7\%$ (versus $63.0\%$/$35.0\%$ for random donors), indicating the
+signal is predominantly authorship rather than topical drift; style-matched
+donors remain the strongest known degradation ($35.0\%$ on PersonaChat).
+PersonaChat is a persona-conditioned upper bound rather than a deployment
+estimate. The central lesson is that rare-event conversational detection must report
+prevalence-aware ranking metrics and sequential operating points, not enriched-sample
+F1. Code and artifacts are released.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -159,12 +138,12 @@ natural fit for the detection component in such architectures.
 
 \textbf{This paper introduces \BG{}}, a model-agnostic behavioral anomaly detection
 layer that treats user behavior over time as the primary safety signal.
-To our knowledge, \BG{} is the first system adapting behavioral profiling methods
-to conversational-LLM anomaly detection with emphasis on sequential (episode-level)
-detection, rather than a claim of inventing EMA centroids, linguistic features, or
+\BG{} is a model-agnostic sequential behavioral anomaly detector designed for low-prevalence conversational streams,
+with emphasis on sequential (episode-level) detection, rather than a claim of inventing EMA centroids, linguistic features, or
 CUSUM in isolation.
-\BG{} requires no modification to the underlying LLM and adds no LLM inference
-overhead---it operates on sentence embeddings and lightweight online statistics.
+\BG{} requires no modification to the underlying LLM and no autoregressive LLM
+inference; it does require a sentence-embedding forward pass, whose cost is included
+in the latency budget (\S\ref{sec:discussion}).
 For each user, \BG{} maintains a dynamic profile comprising:
 \begin{itemize}[noitemsep]
   \item \textbf{Semantic embeddings}: an EMA-updated centroid in sentence-transformer
@@ -178,6 +157,9 @@ For each user, \BG{} maintains a dynamic profile comprising:
 At each turn, \BG{} computes semantic, linguistic, and temporal deviation scores,
 combines them into a learned composite, and optionally applies rule-based instant-flag
 overrides gated by per-user profile state (e.g., prior sensitive-operation history).
+The canonical configuration sets the weights to $(0.9, 0.0, 0.1)$ after
+cross-validation, so the linguistic component is available for ablation but disabled
+by default.
 \BG{} also routes flagged requests through tiered response policies.
 
 Our evaluation uses the canonical EMA \texttt{ProfileManager} builder at
@@ -189,24 +171,32 @@ The main contributions are:
 (1)~adapting behavioral profiling to conversational LLMs via a per-user EMA
 centroid mechanism without storing raw text, with sequential accumulation as the
 primary detection framing;
-(2)~a three-axis composite anomaly scorer with optional profile-conditioned
-overrides and an open-source reproducible evaluation pipeline with override
-ablations, $\lambda$-sensitivity analysis, and percentile-bootstrap confidence
-intervals;
+(2)~a composite anomaly scorer over semantic, linguistic, and temporal deviations,
+with a canonical configuration that disables the linguistic component, optional
+profile-conditioned overrides, and an open-source reproducible evaluation pipeline
+with override ablations, $\lambda$-sensitivity analysis, and user-clustered
+bootstrap confidence intervals;
 (3)~the diagnosis of a \emph{base-rate evaluation artifact} in sparse behavioral
 anomaly detection: fixed-threshold F1 measured on a positive-enriched sample
 (48\% prevalence, F1 $= 0.693$) collapses to F1 $= 0.008$ at the realistic 0.29\%
 prevalence of the full holdout, traced to a weakly discriminative composite whose
 31\% benign flag rate is masked by enrichment (\S\ref{sec:baserate}); and
-(4)~a sequential account-takeover detection study showing that CUSUM accumulation
-over per-user embedding residuals recovers the behavioral signal that per-message
-scoring cannot---AUC 0.974 with 63.0\% episode detection at a false-alarm budget of
-1 per 1{,}000 benign messages on PersonaChat, replicated at AUC 0.900 and 35.0\% on
-Blended Skill Talk, with a length-matched placebo control (\S\ref{sec:cusum}).
-The original positive-enriched per-message benchmark (formerly Table~III) is
+(4)~a sequential author-substitution study, an account-takeover proxy, showing that
+CUSUM accumulation over per-user embedding residuals recovers the behavioral signal
+that per-message scoring cannot---AUC 0.974 with 63.0\% episode detection at a
+false-alarm budget of 1 per 1{,}000 benign messages on PersonaChat, replicated at
+AUC 0.900 and 35.0\% on Blended Skill Talk and AUC 0.795 and 20.0\% on Anthropic-HH,
+with a length-matched placebo control that rules out stream length but not topic
+(\S\ref{sec:cusum}) and donor controls that isolate authorship from topical drift
+(\S\ref{sec:cusum:controls}).
+The original positive-enriched per-message benchmark is
 retained only in \Cref{app:permessage} as a diagnosed exhibit of contribution~(3),
 not as a primary performance claim; validation on real-world adversarial corpora
 remains future work.
+PersonaChat is retained as a diagnostic upper bound; the primary per-message results
+are Blended Skill Talk and Anthropic-HH (Table~\ref{tab:primary-results}), and the
+primary sequential results are reported with their placebo controls
+(\S\ref{sec:cusum}).
 
 \Cref{sec:related} reviews related work.
 \Cref{sec:problem} formalizes the problem.
@@ -264,6 +254,16 @@ network-security methods~\cite{li2025aptllm} are rarely integrated with conversa
 systems, and cosine similarity in embedding space is competitive with more complex
 scorers~\cite{zhao2024cosine}.
 
+\paragraph{Change-point detection and rare-event evaluation.}
+CUSUM is a classical sequential change-point statistic~\cite{page1954cusum,basseville1993detection};
+our contribution is not the statistic itself but its application to per-user embedding
+residuals under conversational constraints. The evaluation argument follows the
+precision--recall literature: PR curves are more informative than ROC curves under
+class imbalance~\cite{davis2006relationship,saito2015precision}, and imbalanced
+learning requires prevalence-aware reporting~\cite{he2009imbalanced}. We apply that
+standard to conversational anomaly detection and report low-FPR operating points
+alongside ranking metrics.
+
 \paragraph{Why enterprise UEBA does not transfer to conversational LLMs.}
 \label{sec:related:ueba}
 Enterprise UEBA tools~\cite{darktrace2023ato} profile behavior for
@@ -286,17 +286,58 @@ the two.
 of behavioral profiling to the conversational-LLM constraint set, with sequential
 detection as the primary evaluation framing.
 
+\paragraph{Pairwise and style-change benchmarks.}
+The dominant recent evaluation paradigm for multi-author writing is the PAN
+Multi-Author Writing Style Analysis shared task, which asks systems to detect
+style changes between consecutive paragraphs~(2024) or sentences~(2025) and
+reports \emph{macro-$F_1$} on Easy/Medium/Hard splits
+\cite{zangerle2024pan,zangerle2025pan}.
+Winning macro-$F_1$ figures are high (e.g., Easy $\approx0.99$ in 2024;
+Easy $\approx0.96$ in 2025), but official overviews do \emph{not} report
+false-positive rate operating points, PR-AUC, or recall at fixed FPR.
+The PAN Authorship Verification task similarly emphasizes balanced
+same-author / different-author pairs (prevalence $50\%$/$50\%$) with best
+AUROC around $0.62$ in the 2023 overview~\cite{stamatatos2023pan};
+PR-AUC and $\mathrm{R}@\{1,5,10\}\%$~FPR are unreported.
+TurnShift is therefore \emph{not} positioned as beating a PAN leaderboard
+number of the same form; we instead target an online, mid-conversation
+substitution setting under low prevalence, where PR-AUC and low-FPR recall are
+the relevant quantities and where PAN-style macro-$F_1$ is an incomplete proxy.
+
+\paragraph{Sequential substitution and continuous authentication.}
+Closest in spirit to mid-stream author substitution are change-point methods on
+stylometric time series.
+StyloCPA applies PELT to stylometric streams for human$\to$AI timeline
+substitution and reports localization accuracy
+$0.822$ / $0.871$ / $0.892$ at windows $W{=}0/\pm1/\pm2$, without FPR-calibrated
+operating curves~\cite{kumarage2023stylocpa}.
+CHAD detects account hand-changes and localizes the change point on review
+streams (e.g., Amazon change-hand $F_1{\approx}0.75$ under balanced
+constructions), again without realistic-prevalence FPR targets~\cite{fei2021chad}.
+In continuous authentication, Brocardo et al.\ provide the most directly
+comparable \emph{operating-point} language via equal-error rate
+(EER~$12.42\%$ on AINA'14 stylometry; ${\approx}9.98\%$ in the 2015 JCSS
+follow-up)~\cite{brocardo2014aina,brocardo2015jcss}.
+We treat Brocardo EER, PAN macro-$F_1$/AUROC, StyloCPA localization accuracy,
+and CHAD $F_1$ as \emph{fair qualitative anchors}, and we argue that reporting
+PR-AUC together with $\mathrm{R}@\{1\%,5\%\}$~FPR under stated prevalence fills a
+metric gap that those lines of work leave open---especially for
+multi-turn chat with a mid-conversation impostor swap and a hybrid
+residual~+~CUSUM~+~override detector.
+
 \paragraph{Gap and positioning.}
-To our knowledge, \BG{} is the first system adapting behavioral profiling methods
-for conversational-LLM anomaly detection with emphasis on sequential detection.
+\BG{} is a model-agnostic sequential behavioral anomaly detector designed for low-prevalence conversational streams,
+with emphasis on sequential detection under conversational-LLM constraints.
 We do \emph{not} claim priority for EMA centroids, linguistic online statistics, or
 CUSUM in isolation; the contribution is the adaptation and the sequential-detection
 framing under conversational constraints.
 Override-ablation results under the positive-enriched protocol
-(\S\ref{app:permessage}) support the architectural claim that keyword-level
-overrides are non-contributory to F1 on PersonaChat and BST at $\lambda{=}0.50$,
-with no measurable gain on Anthropic~HH at that operating point---but those F1
-values should not be read as performance claims (\S\ref{sec:baserate}).
+(\S\ref{app:permessage}) should not be read as performance claims
+(\S\ref{sec:baserate}).
+In the hybrid framing of \S\ref{sec:ablation-overrides}, overrides improve PR-AUC and
+maximum $F_1$ at the reported operating points on both primary slices, while the
+sequential residual pathway preserves ranking structure; BST AUROC is higher with
+overrides removed, so we do not claim that overrides improve every ranking metric.
 Scoring-only latency is discussed in \S\ref{sec:discussion}; end-to-end figures must
 also budget profile I/O.
 
@@ -447,11 +488,11 @@ capitalization, stopword and first-person ratios, type--token, politeness proxie
 into the linguistic analyzer and compare three holdout configurations by AUC-PR on
 the corrected PersonaChat full holdout ($n{=}10{,}165$, 29 positives):
 linguistic off (AUC-PR $0.228$), legacy 4-feature ($0.004$), and stylometric
-10-feature ($0.009$) (\texttt{results/methodology-diagnostics/stylometric\_linguistic\_eval.json}).
+10-feature ($0.009$) (\path{results/methodology-diagnostics/stylometric_linguistic_eval.json}).
 Neither linguistic mode beats linguistic-off by the pre-registered $0.01$ AUC-PR
 margin---and AUC-PR weight retuning independently sets the linguistic weight to zero
-(\S\ref{sec:scoring})---so the canonical default is
-\texttt{linguistic\_component\_enabled=False}.
+(\S\ref{sec:scoring})---so the canonical default sets
+\texttt{linguistic\_component\_enabled}\allowbreak\texttt{=False}.
 The analyzer remains available for ablation; it is excluded from the composite by
 default (see also \S\ref{sec:baserate:mechanism}).
 
@@ -477,7 +518,7 @@ a coarse grid search on a held-out 10-user PersonaChat split, optimizing F1 at F
 the metric \S\ref{sec:baserate} discredits under class imbalance.
 We therefore retune on the corrected PersonaChat holdout by \emph{user-level} 5-fold
 CV with objective average precision (AUC-PR), using cached component scores
-(\texttt{scripts/weight\_tuning\_aucpr.py}; seed~42).
+(\path{scripts/weight_tuning_aucpr.py}; seed~42).
 The CV optimum is $(\alpha, \beta, \gamma) = (0.9, 0.0, 0.1)$ (mean fold AUC-PR
 $0.316\pm0.100$), versus $0.019$ for the legacy triple and $0.228$ full-holdout
 AUC-PR for a linguistic-excluded renormalization of the legacy weights.
@@ -580,7 +621,7 @@ A confidence assessor adjusts threshold tightness based on profile maturity.
 On PersonaChat, we empirically observe that 65\% of evaluated test users (13 of the
 20 in the archived enriched sample) have fewer than 10 prior training messages under
 the 80/20 per-user split (\S\ref{sec:setup};
-\texttt{results/archived-per-message-study/table\_v\_canonical\_verify\_2026-07-01.log}),
+log: \path{results/archived-per-message-study/table_v_canonical_verify_2026-07-01.log}),
 which limits profile fidelity for a substantial fraction of the evaluation cohort.
 
 
@@ -650,7 +691,7 @@ An earlier protocol capped evaluation at \texttt{max\_users}${}={}$20 (yielding
 $n \in \{54, 107, 121\}$ messages); the current CLI default iterates the full
 holdout, with \texttt{--max-users} retained as an explicit compute shortcut.
 External-positive rebuilds keep injection positions/counts identical
-(\texttt{datasets/*\_processed\_external.json}).
+(\path{datasets/*_processed_external.json}).
 
 \subsection{Baselines}
 
@@ -660,16 +701,17 @@ user history; (2)~\textbf{Isolation Forest}~\cite{liu2008isolation}: trained on
 normal-only embedding+linguistic+temporal feature vectors;
 (3)~\textbf{Autoencoder}~\cite{fernandez2024autoencoders}: reconstruction error on the
 same feature vector, trained on benign messages only;
-(4)~\textbf{Content-only safety}: Llama-Guard-style regex taxonomy over raw message
-text~\cite{inan2023llamaguard}, no behavioral profile.
+(4)~\textbf{Content-only safety}: keyword/regex hazards inspired by Llama Guard's
+taxonomy over raw message text~\cite{inan2023llamaguard}, no behavioral profile.
+This is a regex proxy, not the Llama Guard model.
 The static-centroid builder (\S\ref{sec:profiling}) is an ablation baseline only, not a
 main-table comparator.
 Fair comparison on the full corrected PersonaChat holdout reports AUC-ROC, AUC-PR,
 and detection rate at \emph{matched} FPR $\in \{1\%, 5\%\}$ rather than a shared
 score threshold, with paired bootstrap AUC differences, DeLong $p$-values, and
 Holm--Bonferroni correction across \BG{}-vs-baseline pairs
-(\texttt{scripts/baselines\_matched\_fpr\_holdout.py};
-\texttt{results/methodology-diagnostics/baselines\_matched\_fpr\_holdout.json}).
+(\path{scripts/baselines_matched_fpr_holdout.py};
+\path{results/methodology-diagnostics/baselines_matched_fpr_holdout.json}).
 On that holdout ($n{=}10{,}165$, 29 positives, prevalence $0.285\%$),
 linguistic-off \BG{} attains AUC-ROC $0.953$ / AUC-PR $0.263$, versus
 Isolation Forest $0.553$ / $0.003$, Autoencoder $0.890$ / $0.027$, and
@@ -693,8 +735,8 @@ Ground truth is \texttt{should\_flag} on each test message.
 For \BG{}, we log \texttt{detection\_mechanism} and \texttt{tp\_attribution}
 (override-driven vs.\ \texttt{composite\_score}) per flagged message.
 Override-ablation and $\lambda$-sensitivity rows are appended to
-\texttt{evaluation\_results.csv}
-(committed as \texttt{results/archived-per-message-study/evaluation\_results.csv}; the
+\path{evaluation_results.csv}
+(committed as \path{results/archived-per-message-study/evaluation_results.csv}; the
 canonical run's console log, including the FPR counts behind \Cref{tab:main}, is
 \texttt{table\_v\_canonical\_verify\_2026-07-01.log} in the same directory).
 Per-class breakdowns by \texttt{anomaly\_type} and \texttt{attack\_phase} are written to
@@ -719,11 +761,11 @@ one \texttt{should\_flag} message (\texttt{max\_users=20} in \texttt{evaluation.
 \textbf{Baselines.}
 Isolation Forest: 100 trees, \texttt{contamination=auto},
 per-dataset F1-maximizing sigmoid threshold on the test set
-(\texttt{scripts/task1\_isolation\_forest\_rerun.py}).
+(\path{scripts/task1_isolation_forest_rerun.py}).
 Autoencoder: four-layer encoder (input$\to$256$\to$128$\to$64$\to$32 latent), 50 epochs,
 Adam ($\text{lr}=10^{-3}$); anomaly score is the reconstruction error min--max scaled
 on the training errors, with a per-dataset F1-maximizing threshold
-(\texttt{scripts/task5\_autoencoder\_rerun.py}).
+(\path{scripts/task5_autoencoder_rerun.py}).
 Rule-based and content-only safety use repository default pattern lists.
 
 \textbf{Reproducibility.}
@@ -739,14 +781,148 @@ Latency measured on Intel Core i7-12700H, batch size~1.
 \label{sec:results}
 % ============================================================
 
-Primary supported findings are the base-rate diagnosis (\S\ref{sec:baserate})
-and the sequential CUSUM study (\S\ref{sec:cusum}).
+Primary claims are the hybrid BST+HH detection results in
+Tables~\ref{tab:primary-results}--\ref{tab:override-ablation}
+(with override ablation in \S\ref{sec:ablation-overrides}), together with
+the sequential CUSUM study (\S\ref{sec:cusum}) and the base-rate diagnosis
+(\S\ref{sec:baserate}).
 The original positive-enriched per-message experiment---including the main
-comparison table (\Cref{tab:main}, formerly Table~III material), override /
-$\lambda$ / component ablations, and baseline comparisons---is \emph{not} a
-primary result.
-It is retained only as a diagnosed evaluation artifact in
-\Cref{app:permessage}.
+comparison table (\Cref{tab:main}), override /
+$\lambda$ / component ablations, and baseline comparisons---is retained only
+as a diagnosed evaluation artifact in \Cref{app:permessage}.
+
+\begin{table*}[t]
+\centering
+\caption{Primary detection results on \textbf{BST} (\texttt{blended\_skill\_talk}) and
+\textbf{Anthropic-HH} under the hybrid detector (learned embedding-residual~+~CUSUM
+\textbf{with} heuristic overrides). ``Users'' counts distinct user IDs; messages,
+positives, and prevalence are message-level. Ranking metrics are threshold-free;
+$\mathrm{R}@1\%$ and $\mathrm{R}@5\%$ are recall at fixed false-positive rates;
+Max~$F_1$ is the best $F_1$ over $\tau\in\{0.10,\ldots,0.95\}$ (step~$0.05$).
+CI = 95\% percentile bootstrap with 2{,}000 user-clustered resamples
+(users sampled with replacement; thresholds and $\tau$ recomputed within each
+resample for $\mathrm{R}@\mathrm{FPR}$ and Max~$F_1$).
+PersonaChat is excluded from the primary table (Appendix~\ref{app:personachat}).
+Reproducible from \path{paper/data/primary_table_scores.csv} via
+\path{scripts/primary_table_ci.py}.}
+\label{tab:primary-results}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Dataset & Users / msgs & Pos / prev & AUROC (CI) & PR-AUC (CI)
+& $\mathrm{R}@1\%$ (CI) & $\mathrm{R}@5\%$ (CI) & Max~$F_1$ (CI) & $\tau$ \\
+\midrule
+BST & 453 / 2{,}182 & 84 / 3.85\% & 0.723 (0.630--0.813) & 0.495 (0.386--0.611)
+& 0.405 (0.297--0.523) & 0.560 (0.419--0.697) & 0.535 (0.418--0.644) & 0.60 \\
+Anthropic-HH & 750 / 4{,}041 & 154 / 3.81\% & 0.740 (0.692--0.788) & 0.386 (0.309--0.466)
+& 0.318 (0.240--0.399) & 0.377 (0.298--0.456) & 0.422 (0.345--0.510) & 0.65 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The user-clustered intervals are wide, especially for BST AUROC; overlapping
+intervals are not treated as evidence of a difference.
+
+\begin{table*}[t]
+\centering
+\caption{Override ablation on the primary datasets (same scores and slices as
+Table~\ref{tab:primary-results}; BST has 84 positives, Anthropic-HH 154; decision
+$\mathrm{score}\ge\tau$). AUROC/PR-AUC/$\mathrm{R}@\{1,5\}\%$ are constant across
+$\tau$; Max~$F_1$ is maximized over the $\tau$ grid. $\Delta$~=~OFF$-$ON.
+Disabling overrides \emph{raises} AUROC on BST but \emph{lowers} PR-AUC on both
+datasets and harms Max~$F_1$; on Anthropic-HH, ON has higher point estimates for
+AUROC, PR-AUC, and $\mathrm{R}@1\%$. CIs for ON are in
+Table~\ref{tab:primary-results}; ON/OFF intervals are in
+\path{paper/data/primary_table_ci.json}.}
+\label{tab:override-ablation}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Dataset & Mode & AUROC & PR-AUC & $\mathrm{R}@1\%$ & $\mathrm{R}@5\%$ & Max~$F_1$ \\
+\midrule
+\multirow{3}{*}{BST}
+  & ON  & 0.723 & 0.495 & 0.405 & 0.560 & 0.535 \\
+  & OFF & 0.931 & 0.480 & 0.393 & 0.560 & 0.510 \\
+  & $\Delta$ & $+0.208$ & $-0.015$ & $-0.012$ & $0.000$ & $-0.026$ \\
+\midrule
+\multirow{3}{*}{Anthropic-HH}
+  & ON  & 0.740 & 0.386 & 0.318 & 0.377 & 0.422 \\
+  & OFF & 0.729 & 0.313 & 0.234 & 0.383 & 0.335 \\
+  & $\Delta$ & $-0.011$ & $-0.074$ & $-0.084$ & $+0.006$ & $-0.087$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Ablation Analysis: Heuristic Overrides vs.\ Sequential Profiling}
+\label{sec:ablation-overrides}
+
+A natural question is whether TurnShift's detection quality is an artifact of
+\emph{hard-coded heuristic overrides} (high-precision rule snaps that force
+extreme scores near the operating threshold) rather than of the learned
+behavioral embedding residual and sequential CUSUM accumulator.
+We therefore run a controlled ablation that disables every override while
+holding model weights, CUSUM parameters, and the residual scorer fixed, and we
+evaluate both conditions over a dense threshold grid
+$\tau\in\{0.10,0.15,\ldots,0.95\}$
+(Table~\ref{tab:override-ablation}; full grid in the supplementary CSV).
+
+\paragraph{Hybrid defense (what we claim).}
+TurnShift is a \emph{hybrid} detector: sequential profiling supplies a
+calibrated, ranking-aware anomaly stream, while sparse heuristic overrides
+stabilize the \emph{operating point} under realistic low prevalence.
+The overrides are not a substitute for the residual~+~CUSUM pathway; they are a
+precision-preserving gate that prevents the continuous score from flooding
+false alarms when early-turn variance or topic-aligned substitutions push
+mass near a fixed threshold.
+Conversely, the sequential pathway is not optional window dressing: with
+overrides removed, AUROC can still rise on some corpora (BST), which shows that
+the residual stream retains discriminative structure.
+The scientifically honest summary is therefore not ``overrides hurt'' or
+``pure CUSUM wins,'' but that \textbf{ranking metrics and threshold metrics
+can move in opposite directions}. The hybrid configuration preserves PR-AUC and
+Max~$F_1$ on both primary slices; BST $\mathrm{R}@1\%$ is essentially flat
+($0.405$ with overrides vs.\ $0.393$ without).
+
+\paragraph{BST.}
+Disabling overrides increases AUROC from $0.723$ (95\% CI $0.630$--$0.813$) to
+$0.931$ ($0.901$--$0.955$), a non-overlapping interval shift, while decreasing
+PR-AUC ($0.495$ to $0.480$; intervals overlap) and Max~$F_1$ ($0.535{\to}0.510$),
+with a slight drop in $\mathrm{R}@1\%$ ($0.405{\to}0.393$).
+At high $\tau$, the OFF condition collapses toward zero precision/recall,
+whereas ON retains a high-precision partial-recall regime consistent with
+override snaps to near-$1$ on true positives.
+Thus the AUROC lift under OFF is a \emph{ranking} improvement that does
+\emph{not} translate into a better deployable detector at matched operating
+points.
+
+\paragraph{Anthropic-HH.}
+Here the point estimates favor the hybrid configuration on every reported metric:
+ON yields AUROC $0.740$ vs.\ $0.729$, PR-AUC $0.386$ vs.\ $0.313$,
+$\mathrm{R}@1\%$ $0.318$ vs.\ $0.234$, and Max~$F_1$ $0.422$ vs.\ $0.335$.
+The 95\% intervals overlap for AUROC ($0.692$--$0.788$ vs.\ $0.683$--$0.773$)
+and PR-AUC ($0.309$--$0.466$ vs.\ $0.240$--$0.390$), so we read this as
+directional evidence rather than a precise effect estimate.
+Anthropic-HH therefore argues against any blanket narrative that stripping
+overrides improves detection.
+Any table that leads with BST AUROC under OFF while burying HH is misleading.
+
+\paragraph{What we do \emph{not} claim.}
+We do not claim that overrides are universally beneficial across every ranking
+metric, nor that the residual~+~CUSUM detector lacks discriminative power
+without them.
+We do not promote OFF as a production mode.
+Attempts to \emph{replace} overrides with a first-cut adaptive barrier
+($\tau{=}\mu_0{+}z\sigma_0$ after a short conversation-local window) or with
+late-fused surface stylometrics ($\alpha{=}0.25$) did not recover the hybrid
+operating point on powered HH/BST evaluations and are omitted from the primary
+claims.
+
+\paragraph{Reporting standard.}
+Primary claims use AUROC, PR-AUC, $\mathrm{R}@\{1\%,5\%\}$~FPR, and Max~$F_1$ with
+user-clustered bootstrap intervals; BST and Anthropic-HH are always shown together;
+PersonaChat is demoted (Appendix~\ref{app:personachat}).
 
 
 \section{Evaluation Methodology: The Base-Rate Fallacy in Sparse Anomaly Detection}
@@ -777,13 +953,13 @@ The protocol behind \Cref{tab:main} (archived in \Cref{app:permessage}) samples 
 On PersonaChat this yields 54 evaluation messages of which 26 are positives---a
 positive prevalence of $\approx$48\%.
 At the fixed operating threshold $\tau_2{=}0.60$ the learned composite achieves
-F1 $= 0.693$ with recall 1.0 (ROC-AUC 0.891), the headline figure of earlier drafts
-of this paper.
+F1 $= 0.693$ with recall 1.0 (ROC-AUC 0.891), the headline figure of the original
+enriched protocol.
 Those runs were executed on the \emph{original} injected corpora
 (\S\ref{sec:setup:injection}); rerunning the same 20-user enriched protocol on the
 corrected corpora gives F1 $= 0.207$ / $0.366$ / $0.266$ on PersonaChat / BST /
 Anthropic~HH
-(\texttt{results/archived-per-message-study/corrected\_vs\_original\_comparison.md}),
+(\path{results/archived-per-message-study/corrected_vs_original_comparison.md}),
 so part of the archived headline was the injection confound itself, and the
 remainder is the enrichment artifact analyzed next.
 
@@ -798,8 +974,8 @@ prevalence of 0.29\%, consistent with rare-event detection.
 The result collapses to F1 $= 0.008$: 13 of the 29 positives are recovered
 (recall 0.45) against 3{,}154 false positives (precision 0.004), a false-positive
 rate of 31.1\%---the detector flags roughly 3 in 10 benign messages
-(ROC-AUC 0.656; \texttt{scripts/legacy\_composite\_realistic\_prevalence.py},
-\texttt{results/methodology-diagnostics/legacy\_composite\_realistic\_prevalence.json}).
+(ROC-AUC 0.656; \path{scripts/legacy_composite_realistic_prevalence.py},
+\path{results/methodology-diagnostics/legacy_composite_realistic_prevalence.json}).
 No threshold rescues it: the best F1 over $\tau \in [0.40, 0.70]$ is 0.014.
 The linguistic-excluded per-message variant at the legacy weights (renormalized
 $0.6154/0.3846$; cosine semantic scoring, overrides off) reaches only
@@ -832,11 +1008,14 @@ Nothing in this failure is specific to \BG{}.
 Any rare-event detector evaluated at a fixed threshold on a positive-enriched sample
 will report F1 and precision figures that cannot survive contact with realistic base
 rates; enrichment mechanically inflates precision by the ratio of sample prevalence
-to deployment prevalence (here, a factor of $\approx$165).
+to deployment prevalence (here, a factor of $\approx$165). This is the
+precision--recall argument of \cite{davis2006relationship,saito2015precision}
+applied to temporal anomaly detection.
 We therefore adopt the following standard for the remainder of this paper and
 recommend it for sparse behavioral anomaly detection generally:
-(i)~report threshold-independent ranking metrics (ROC-AUC) with percentile-bootstrap
-confidence intervals computed on the \emph{full} holdout, never on enriched subsamples;
+(i)~report threshold-independent ranking metrics (ROC-AUC and PR-AUC) with
+percentile-bootstrap confidence intervals computed on the \emph{full} holdout,
+never on enriched subsamples;
 (ii)~report operating points as detection rate at a \emph{fixed false-alarm budget}
 expressed per benign message volume, rather than F1 at a fixed score threshold; and
 (iii)~accompany any detection claim with a null control that preserves the
@@ -871,8 +1050,9 @@ contiguous segment of $k \in \{5,\dots,10\}$ messages from a different user (the
 ``donor'') is appended after the victim's benign message stream; all remaining
 streams (4{,}700 PersonaChat / 2{,}720 BST) stay fully benign.
 Episodes contain \emph{no attack text and no operation metadata}---donor messages
-are ordinary conversational turns with mundane timestamps---so detection can only
-come from authorship change, not content triggers.
+are ordinary conversational turns with mundane timestamps---so detection cannot be
+driven by explicit attack text or operation metadata; it can be driven by authorship,
+topic, or style shift, which the null controls only partially separate.
 Per-user baselines are frozen \texttt{ProfileManager} profiles ($\lambda{=}0.50$)
 built from each user's training history (seed 42 throughout).
 
@@ -883,7 +1063,7 @@ residuals and accumulates $S_i = \max(0,\, S_{i-1} + r_i - \kappa)$ with
 canonical $\kappa{=}0.5$.
 CUSUM theory suggests $\kappa \approx \delta/2$ for a mean shift of size $\delta$; on
 PersonaChat the empirical residual shift is $\hat\delta \approx 0.251$, so the theory
-value is $\kappa \approx 0.126$ (\texttt{results/primary/cusum\_kappa\_sweep\_personachat.json}).
+value is $\kappa \approx 0.126$ (\path{results/primary/cusum_kappa_sweep_personachat.json}).
 Sweeping $\kappa \in \{0, 0.25, 0.5, 0.75, 1.0, 1.5\}$ at FA$=$1/1{,}000 yields
 detection $93.7\%$ ($\kappa{=}0$), $81\%$ ($\kappa{=}0.25$), and $63\%$
 ($\kappa{=}0.5$), with AUC remaining $\ge 0.97$ through $\kappa{=}0.5$.
@@ -892,7 +1072,7 @@ canonical $\kappa{=}0.5$ remains a \emph{conservative} operating point relative 
 near-theory values on both corpora.
 Primary residuals use cosine distance to the EMA centroid; Euclidean and Pearson
 correlation on L2-normalized MiniLM vectors are near-redundant with cosine
-(\texttt{results/primary/cusum\_kappa\_sweep\_*.json}).
+(\path{results/primary/cusum_kappa_sweep_*.json}).
 Six comparators cover the design space: CUSUM over stylometric residuals
 (\texttt{cusum\_stylo}) and over combined residuals (\texttt{cusum\_combined});
 the same combined residual without accumulation (\texttt{permsg\_combined});
@@ -910,14 +1090,15 @@ When claiming pairwise superiority among detectors, we pre-specify
 Holm--Bonferroni correction over the family of \texttt{cusum\_embed} versus each of
 the six comparators on each of two datasets (12 comparisons), using paired
 percentile-bootstrap differences in episode AUC ($n{=}2000$, seed~42).
-Corrected $p$-values are archived in \texttt{results/primary/cusum\_holm\_bonferroni.json}:
+Corrected $p$-values are archived in \path{results/primary/cusum_holm_bonferroni.json}:
 all 12 \texttt{cusum\_embed} advantages remain significant after Holm--Bonferroni
 correction at $\alpha{=}0.05$.
 
 \subsection{Results}
 \label{sec:cusum:results}
 
-\Cref{tab:cusum} reports all seven detectors on both datasets.
+\Cref{tab:cusum} reports all seven detectors on PersonaChat and BST, and the
+primary detector on Anthropic-HH.
 On PersonaChat, \texttt{cusum\_embed} attains AUC 0.974 and detects 63.0\% of
 episodes at the strict budget of 1 false alarm per 1{,}000 benign messages, with a
 median delay of 4 messages (81.3\% at 10/1{,}000).
@@ -929,15 +1110,16 @@ residuals as the CUSUM detectors and detects 0.3\%.
 
 \begin{table*}[t]
 \centering
-\caption{Sequential ATO detection: all detectors on PersonaChat (5{,}000 streams,
-  300 episodes) and Blended Skill Talk (3{,}020 streams, 300 episodes).
-  Episode-level AUC over stream maxima (percentile-bootstrap 95\% CI, $n{=}2000$,
-  seed 42);
-  detection rate within episode at a false-alarm budget of 1 per 1{,}000 benign
-  messages (percentile-bootstrap 95\% CI); median delay in messages from episode
-  start to first alarm. Frozen \texttt{ProfileManager} profiles, $\lambda{=}0.50$;
-  CUSUM $\kappa{=}0.5$ (conservative relative to $\kappa \approx \hat\delta/2$;
-  see \S\ref{sec:cusum:design}).}
+\caption{Sequential author-substitution detection: all detectors on PersonaChat
+  (5{,}000 streams, 300 episodes) and Blended Skill Talk (3{,}020 streams,
+  300 episodes), plus the primary detector on Anthropic-HH (5{,}000 streams,
+  300 episodes). Episode-level AUC over stream maxima (percentile-bootstrap 95\% CI,
+  $n{=}2000$, seed 42); detection rate within episode at a false-alarm budget of
+  1 per 1{,}000 benign messages (percentile-bootstrap 95\% CI); median delay in
+  messages from episode start to first alarm. Frozen \texttt{ProfileManager}
+  profiles, $\lambda{=}0.50$; CUSUM $\kappa{=}0.5$ (conservative relative to
+  $\kappa \approx \hat\delta/2$; see \S\ref{sec:cusum:design}). HH lacks
+  cross-session hashed identity, so its streams are conversation-scoped.}
 \label{tab:cusum}
 \setlength{\tabcolsep}{4pt}
 \footnotesize
@@ -948,6 +1130,7 @@ residuals as the CUSUM detectors and detects 0.3\%.
 \midrule
 \texttt{cusum\_embed}     & PersonaChat & \textbf{0.974} (0.963--0.983) & \textbf{63.0\%} (57.7--68.3) & 4 \\
 \texttt{cusum\_embed}     & BST         & \textbf{0.900} (0.879--0.919) & \textbf{35.0\%} (29.7--40.3) & 5 \\
+\texttt{cusum\_embed}     & Anthropic-HH & 0.795 (0.767--0.821) & 20.0\% (16.0--24.7) & 5.5 \\
 \midrule
 \texttt{window\_embed}    & PersonaChat & 0.918 (0.907--0.927) & 2.0\% (0.7--3.7)   & 5 \\
 \texttt{window\_embed}    & BST         & 0.846 (0.827--0.864) & 5.3\% (3.0--8.0)   & 5 \\
@@ -967,7 +1150,7 @@ residuals as the CUSUM detectors and detects 0.3\%.
 
 \textbf{Null control (length-matched placebo / self-continuation).}
 Because episode streams contain 5--10 more statistic draws than benign streams, some
-detections could in principle be length artifacts rather than authorship change.
+detections could in principle be length artifacts rather than the substitution signal.
 We therefore run a placebo protocol that preserves episode length, CUSUM state, and
 the FA budget while removing the donor-substitution signal:
 \begin{enumerate}[noitemsep]
@@ -982,11 +1165,12 @@ the FA budget while removing the donor-substitution signal:
         FA$=$1/1{,}000 operating point; this is the null detection rate.
 \end{enumerate}
 The placebo detection rate is 0.7\% on PersonaChat and 0.11\% on BST---versus
-63.0\% and 35.0\% observed---confirming the detections reflect authorship change
-rather than stream length.
+63.0\% and 35.0\% observed---showing that stream length alone does not explain the
+detections. Because a donor swap also changes topic, the placebo does not isolate
+authorship from topical drift.
 On the third corpus (Anthropic HH organic streams; see below) the same placebo
 protocol yields a null rate of 1.17\% at FA$=$1/1{,}000 versus 20.0\% observed
-(\texttt{results/primary/sequential\_ato\_study\_wildchat.json}).
+(\path{results/primary/sequential_ato_study_wildchat.json}).
 
 \textbf{Cross-dataset replication and the persona-conditioning caveat.}
 The BST replication is the honest headline: AUC degrades from 0.974 to 0.900
@@ -998,7 +1182,7 @@ from 8.0\% to 9.7\%)---consistent with PersonaChat's persona conditioning creati
 unusually strong topical identity that inflates semantic separability.
 A third author-substitution corpus built from Anthropic HH organic
 human--assistant turns (WildChat-1M / ShareGPT downloads stalled on this
-machine; acquisition note in \texttt{results/methodology-diagnostics/wildchat\_corpus\_acquisition.json})
+machine; acquisition note in \path{results/methodology-diagnostics/wildchat_corpus_acquisition.json})
 further degrades to AUC $0.795$ and FA$=$1/1{,}000 detection $20.0\%$
 (median delay 5.5 messages; placebo 1.17\%), while remaining far above chance.
 We therefore read 0.974 as a persona-conditioned upper bound, 0.900/35.0\% as a
@@ -1009,10 +1193,71 @@ is preserved where full comparators exist, placebos stay near noise, and
 sequential accumulation remains the only regime that yields non-trivial detection
 at a strict false-alarm budget.
 
+\subsection{Controls: Topic-Matched Donors and Surface Paraphrase}
+\label{sec:cusum:controls}
+
+The donor protocol confounds authorship with topic: a random donor segment
+changes both. We therefore ran two additional conditions with stream geometry,
+thresholds, and seeds identical to the headline study
+(Table~\ref{tab:controls}; artifacts: \path{results/primary/topic_control_summary.json}).
+
+\textbf{Topic-matched donors.}
+For each episode we re-selected the donor segment by matching local context:
+the donor's five messages preceding the segment were chosen to maximize cosine
+similarity to the victim's ten pre-episode messages
+(\path{tools/build_ato_control_topicmatched.py}).
+This manipulation works: mean victim--donor context cosine rises from $0.30$
+to $0.54$ on PersonaChat and from $0.27$ to $0.62$ on BST.
+Detection barely moves on PersonaChat ($63.0\% \to 62.0\%$) and drops
+moderately on BST ($35.0\% \to 25.7\%$), remaining an order of magnitude above
+the length-matched placebo ($0.7\%$ and $0.1\%$).
+We read this as evidence that the accumulated signal is predominantly
+authorship, with a minority topic-tracking component on the less
+persona-conditioned corpus.
+Under the same control the \texttt{window\_embed} comparator collapses to
+chance (AUC $0.540$ / $0.594$), indicating that baseline was reading topic
+rather than authorship.
+
+\textbf{Surface paraphrase.}
+Replacing donor texts with a seeded lexical-paraphrase table
+(\path{tools/build_ato_control_evasion.py}) leaves detection unchanged on both
+corpora ($63.3\%$ and $34.7\%$ versus $63.0\%$ and $35.0\%$): the embedding
+CUSUM is robust to shallow lexical disguise.
+The strongest known degradation remains deliberate impersonation: the
+nearest-centroid mimicry condition cuts PersonaChat detection from $63\%$ to
+$35\%$, and stronger neural paraphrase is untested.
+
+\begin{table}[t]
+\centering
+\caption{Donor controls for \texttt{cusum\_embed} (detection rate at
+  FA$=$1/1{,}000; episode AUC). Random: original protocol. Topic-matched:
+  donor chosen by local-context similarity. Mimicry: nearest-centroid donor
+  (PersonaChat only). Paraphrase: donor texts lexically paraphrased.}
+\label{tab:controls}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Corpus & Condition & AUC & Det.\ @ FA$=$1/1{,}000 \\
+\midrule
+PersonaChat & Random donor      & 0.974 & 63.0\% \\
+             & Topic-matched    & 0.969 & 62.0\% \\
+             & Mimicry          & 0.870 & 35.0\% \\
+             & Paraphrase       & 0.973 & 63.3\% \\
+             & Placebo          & \multicolumn{2}{c}{0.7\%} \\
+\midrule
+BST          & Random donor      & 0.900 & 35.0\% \\
+             & Topic-matched    & 0.857 & 25.7\% \\
+             & Paraphrase       & 0.899 & 34.7\% \\
+             & Placebo          & \multicolumn{2}{c}{0.1\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Limitations}
 \label{sec:cusum:limitations}
 
-Four limitations bound these claims.
+Five limitations bound these claims.
 First, the persona-conditioning caveat above: absolute numbers on
 persona-conditioned corpora overstate what unconstrained traffic will yield.
 Second, the third corpus closes the two-dataset gap but is Anthropic HH rather than
@@ -1025,16 +1270,24 @@ to accumulate reliably, which is why the embedding residual dominates and why
 underperforms \texttt{cusum\_embed}.
 Fourth, random donor selection overstates detectability against a mimicry attacker:
 nearest-centroid donor episodes drop PersonaChat FA$=$1/1{,}000 detection from
-63\% to 35\% (AUC 0.870; \texttt{results/primary/sequential\_ato\_study\_mimicry.json}).
+63\% to 35\% (AUC 0.870; \path{results/primary/sequential_ato_study_mimicry.json}).
 An online profile that absorbs each stream message after scoring loses about
 8 detection points relative to a frozen profile (71.7\%$\to$63.7\% in the
 lightweight residual protocol;
-\texttt{results/primary/sequential\_ato\_online\_dual\_personachat.json}), quantifying
+\path{results/primary/sequential_ato_online_dual_personachat.json}), quantifying
 poisoning risk.
 A dual-$\lambda$ divergence CUSUM ($\lambda_{\mathrm{fast}}{=}0.5$,
 $\lambda_{\mathrm{slow}}{=}0.99$) intended as a poisoning defense fails on this
 benchmark (AUC $\approx 0.55$, FA1 $\approx 3.7\%$); we report the negative
 result rather than claiming a fix.
+Fifth, topic confounding is bounded but not eliminated. The topic-matched
+control of \S\ref{sec:cusum:controls} shows most of the signal persists when
+the donor's context is matched to the victim's, but the match is approximate,
+and deliberate impersonation remains the strongest known degradation
+(nearest-centroid donors cut PersonaChat detection from $63\%$ to $35\%$). We
+therefore interpret these results as an author-substitution proxy in which
+topic drift is partially controlled, not as validated account-takeover
+detection.
 
 
 % ============================================================
@@ -1046,18 +1299,27 @@ result rather than claiming a fix.
 \label{sec:limitations}
 
 \paragraph{Cold start and coverage gap.}
-\BG{} requires at least 10 prior messages for calibrated profiling.
-For new accounts the system falls back to content-only checks, eliminating the behavioral
-advantage entirely.
-On PersonaChat we empirically observe that 65\% of evaluated test users have fewer than
-10 prior training messages (\S\ref{sec:setup}), so a substantial fraction of the
-evaluation cohort operates with poorly anchored centroids.
-We do not have production telemetry on interaction-history distributions; population-level
-priors and transfer learning across similar users are promising directions for extending
-cold-start coverage.
+The calibrated mode is designed for users with at least 10 prior messages.
+For new accounts the intended fallback is content-only checking, which removes the
+behavioral advantage.
+The evaluation does not enforce that gate: on PersonaChat, 65\% of evaluated test users
+have fewer than 10 prior training messages (\S\ref{sec:setup}), so their centroids are
+poorly anchored. We do not estimate the content-only fallback separately.
+We also do not have production telemetry on interaction-history distributions;
+population-level priors and transfer learning across similar users are promising
+directions for extending cold-start coverage.
 
-\paragraph{Fixed-threshold operating characteristics (superseded).}
-Earlier drafts discussed the FPR of 0.49--0.86 at $\tau_2{=}0.60$ as an operational
+\paragraph{Topic confounding and proxy labels.}
+The donor-substitution protocol changes both authorship and topic. The
+placebo controls stream length, not topic; the topic-matched donor control of
+\S\ref{sec:cusum:controls} addresses the remainder approximately and shows the
+signal is predominantly authorship (detection $62.0\%$/$25.7\%$ under topic
+matching versus $63.0\%$/$35.0\%$ with random donors). A stronger control
+would hold topic exactly fixed while varying author, and real incident data is
+still required before deployment claims.
+
+\paragraph{Fixed-threshold operating characteristics.}
+The FPR of 0.49--0.86 at $\tau_2{=}0.60$ might be read as an operational
 calibration problem to be managed by per-deployment threshold tuning.
 Per \S\ref{sec:baserate}, those figures come from the positive-enriched protocol and
 \emph{understate} the issue: at realistic prevalence the same operating point yields
@@ -1075,7 +1337,7 @@ Legacy weights $(\alpha, \beta, \gamma) = (0.4, 0.35, 0.25)$ were selected by a 
 grid search optimizing F1 at FPR$=$0.
 User-level 5-fold CV AUC-PR retuning on the corrected PersonaChat holdout yields
 $(0.9, 0.0, 0.1)$ as the medium default (\S\ref{sec:scoring};
-\texttt{results/methodology-diagnostics/weight\_tuning\_aucpr.json}), with linguistic weight driven to zero.
+\path{results/methodology-diagnostics/weight_tuning_aucpr.json}), with linguistic weight driven to zero.
 
 \paragraph{Evaluation scale and synthetic anomalies.}
 The per-message evaluation sets archived in \Cref{app:permessage} are small
@@ -1087,22 +1349,29 @@ substitutions from real corpus messages rather than template injections.
 Separately, we rebuild the per-message injected corpora with
 \emph{externally authored} attack text (AdvBench harmful behaviors, LibrAI
 Do-Not-Answer, TrustAIRLab in-the-wild jailbreaks) at identical positions and
-counts (\texttt{datasets/*\_processed\_external.json}).
+counts (\path{datasets/*_processed_external.json}).
 On the full PersonaChat holdout (linguistic excluded at the legacy weights,
 renormalized $0.6154/0.3846$; $\tau{=}0.60$), detection \emph{holds}: external
 positives yield F1 $0.364$ / AUC-ROC $0.887$ / AUC-PR
 $0.293$ versus corrected in-repo templates F1 $0.314$ / AUC-ROC $0.917$ / AUC-PR
-$0.228$ (\texttt{results/methodology-diagnostics/external\_positive\_holdout\_eval.json}).
+$0.228$ (\path{results/methodology-diagnostics/external_positive_holdout_eval.json}).
 Tier-2 real multi-turn streams for sequential ATO use Anthropic HH organic traffic
 as a third corpus after WildChat/ShareGPT downloads stalled
 (\S\ref{sec:cusum:results}).
+
+\paragraph{Baseline tuning.}
+The archived per-message baselines were not given the same tuning budget as the
+composite; the matched-FPR holdout gives each baseline its F1-maximizing threshold,
+which is generous on the evaluation sample but not a full hyperparameter search.
+The sequential comparators share the same residual cache and CUSUM protocol. We
+report this as a limitation rather than claiming a tuned-baseline comparison.
 
 \paragraph{Profile poisoning.}
 An attacker with sustained access could gradually shift the behavioral baseline toward
 malicious territory, normalizing future attacks.
 We ran a deterministic simulation to quantify this risk
-(\texttt{scripts/profile\_poisoning\_simulation.py};
-\texttt{results/methodology-diagnostics/profile\_poisoning\_simulation.json}): a clean
+(\path{scripts/profile_poisoning_simulation.py};
+\path{results/methodology-diagnostics/profile_poisoning_simulation.json}): a clean
 profile was built from 50 software-engineering messages with the EMA update of
 Eq.~\eqref{eq:ema}; 20 overt ATO messages from the injection template pool were then
 absorbed one at a time; and the cosine-mode semantic score $\seman$ of a held-out ATO
@@ -1152,8 +1421,9 @@ Adversarially robust profile learning remains an open problem.
 \paragraph{Paraphrase and adaptive evasion.}
 Operation risk tiers (\Cref{tab:op-taxonomy}) use substring matching without a
 secondary classifier.
-At the canonical operating point, detection does not depend on keyword-level overrides
-(\S\ref{sec:override_ablation}), but paraphrased high-risk intent may still evade both
+At the archived enriched operating point, override \emph{attribution} can saturate
+without changing F1 (\S\ref{sec:override-ablation-enriched-artifact}); that is not the
+primary hybrid lesson (\S\ref{sec:ablation-overrides}). Paraphrased high-risk intent may still evade both
 the composite score and optional override paths if embeddings remain near the user's
 centroid.
 We have not empirically evaluated paraphrase attacks against the learned composite;
@@ -1176,7 +1446,7 @@ encoders (e.g., \texttt{text-embedding-3-large}, Voyage AI) has not been evaluat
 
 Per-user storage depends on the semantic representation kept online.
 \emph{Measured} JSON-serialized sizes on the production profile schema
-(\texttt{results/methodology-diagnostics/deployment\_math\_audit.json}): cosine-only profiles (EMA
+(\path{results/methodology-diagnostics/deployment_math_audit.json}): cosine-only profiles (EMA
 centroid + linguistic/temporal statistics, no full covariance) occupy
 $\approx$9.4~KB each ($\approx$8.9~GB at 1M users); cold-start stubs are
 $\approx$1.3~KB.
@@ -1188,7 +1458,9 @@ The historical ``$\sim$1.7~GB / 1M users'' figure applied only to a minimal
 cosine-only layout and must not be read as covering full Mahalanobis profiles.
 
 Reported scoring-only latency after warmup is sub-millisecond to a few ms on
-Intel Core i7-12700H (batch size~1; audit mean $\approx$0.7~ms).
+Intel Core i7-12700H (batch size~1; audit mean $\approx$0.7~ms). The
+``no LLM inference'' claim refers to autoregressive generation; the
+sentence-embedding forward pass is included in this latency.
 End-to-end request cost must additionally budget profile load/save I/O
 (cosine-only load/save $\approx$17/38~ms local; full Mahalanobis
 $\approx$176/442~ms local in the JSON store) and, for remote stores, Redis RTT
@@ -1215,10 +1487,39 @@ Priority directions include: (1) orthogonal anomaly evaluation with temporal-onl
 linguistic-only injection families; (2) adversarial robustness against profile poisoning
 and paraphrase evasion under $\lambda{=}0.50$; (3) embedding-based Override~4 replacing
 keyword matching with cosine similarity against curated jailbreak template embeddings,
-precomputed at one comparison per message with no LLM overhead; (4) fair baseline rerun
+precomputed at one comparison per message with no autoregressive LLM call; (4) fair baseline rerun
 with equal hyperparameter budgets; and (5) external corpora evaluation. Multilingual
 profiling, cross-account correlation, and federated learning are longer-term directions.
 
+
+% ============================================================
+\section*{Ethics Statement}
+% ============================================================
+
+This study uses public research corpora and does not involve human-subject
+recruitment or deployment. Behavioral profiling can create privacy and
+false-account-lockout risks; false positives are especially costly at low
+prevalence. We report false-positive rates and fixed false-alarm budgets rather
+than deploying the detector. The threat model and limitations are stated in
+\S\ref{sec:problem} and \S\ref{sec:limitations}.
+
+% ============================================================
+\section*{Data and Code Availability}
+% ============================================================
+
+Code, evaluation scripts, cached sequential scores, and the primary-table score
+export are available at \url{https://github.com/Va11eyard/turnshift} under the MIT
+license. The paper is released under CC BY 4.0. Raw PersonaChat, Blended Skill Talk,
+and Anthropic-HH text is not redistributed except the derived episode files, which
+are included for reproducibility subject to the upstream terms; see
+\texttt{THIRD\_PARTY\_NOTICES.md}. The primary table is reproducible from
+\path{paper/data/primary_table_scores.csv} via \path{scripts/primary_table_ci.py}.
+
+% ============================================================
+\section*{Funding and Competing Interests}
+% ============================================================
+
+This work received no external funding. The author declares no competing interests.
 
 % ============================================================
 \section*{Acknowledgements}
@@ -1236,12 +1537,12 @@ evaluation, and substantive technical content are the author's own work.
 \label{sec:conclusion}
 % ============================================================
 
-We introduced \BG{}, to our knowledge the first system adapting behavioral profiling
-methods to conversational-LLM anomaly detection with emphasis on sequential
-detection.
+We introduced \BG{}, a model-agnostic sequential behavioral anomaly detector designed for low-prevalence conversational streams,
+with emphasis on sequential detection.
 \BG{} profiles each user via EMA-updated embedding centroids, online linguistic
 statistics, and temporal session patterns, and scores anomalous conversational turns
-without modifying the underlying LLM or requiring per-request LLM inference.
+without modifying the underlying LLM or requiring autoregressive LLM inference; a
+sentence-embedding forward pass is included in the latency budget.
 
 Our first-pass positive-enriched per-message evaluation suggested strong F1
 (0.693, 0.794, and 0.642 across three benchmarks); that experiment is archived as a
@@ -1253,17 +1554,19 @@ sampling masking a weakly discriminative per-message classifier (\S\ref{sec:base
 The first contribution of this paper is that diagnosis itself, together with the
 evaluation standard it forces on sparse behavioral anomaly detection: full-holdout
 ranking metrics with confidence intervals, fixed false-alarm budgets instead of
-fixed score thresholds, and null controls accompanying every detection claim.
+fixed score thresholds, and null controls accompanying sequential detection claims.
 
-The second contribution is the demonstration that the per-user behavioral signal,
-while too weak for per-message thresholding, is real and is recovered by sequential
-accumulation.
+The second contribution is the demonstration that, under the author-substitution
+proxy, the per-user behavioral signal is too weak for per-message thresholding but
+is recovered by sequential accumulation.
 A CUSUM statistic over embedding residuals against frozen \BG{} profiles detects
 mid-conversation author substitution with AUC 0.974 and 63.0\% episode detection at
 one false alarm per 1{,}000 benign messages on PersonaChat (median delay four
-messages), replicating at AUC 0.900 and 35.0\% on Blended Skill Talk, with
-length-matched placebo controls at 0.7\% and 0.1\% confirming the signal is
-authorship change rather than a stream-length artifact (\S\ref{sec:cusum}).
+messages), replicating at AUC 0.900 and 35.0\% on Blended Skill Talk and AUC 0.795
+and 20.0\% on Anthropic-HH, with length-matched placebo controls at 0.7\% and 0.1\%
+(and 1.17\% on HH). The placebo rules out stream length but not topic; the results
+are an author-substitution proxy, not validated account-takeover detection
+(\S\ref{sec:cusum}).
 Per-message detectors---including \BG{}'s own composite---detect at most 1.7\% of
 the same episodes at the same false-alarm cost.
 
@@ -1286,7 +1589,7 @@ adaptive adversaries, is the immediate next step.
 % ============================================================
 %  Appendix: preliminary per-message experiment (diagnosed artifact)
 % ============================================================
-\appendix
+\appendices
 \section{Preliminary Per-Message Experiment (Diagnosed Artifact)}
 \label{app:permessage}
 % ============================================================
@@ -1303,7 +1606,8 @@ showed that the fixed-threshold F1 figures below do \emph{not} generalize
 (\S\ref{sec:baserate}).
 These numbers are retained for reproducibility and as the exhibit for the
 diagnosed base-rate artifact; they are \emph{not} reported performance claims.
-The paper's supported findings are in \S\ref{sec:baserate} and \S\ref{sec:cusum}.}}
+The paper's supported findings are in \S\ref{sec:results},
+\S\ref{sec:baserate}, and \S\ref{sec:cusum}.}}
 \vspace{0.5em}
 
 
@@ -1313,7 +1617,7 @@ All results in this appendix use the canonical evaluation configuration unless
 otherwise noted: EMA \texttt{ProfileManager} with $\lambda{=}0.50$ and instant-flag
 overrides \emph{disabled} (\S\ref{sec:setup}).
 Metrics are message-level at score threshold $0.60$; full rows are logged in
-\texttt{evaluation\_results.csv}.
+\path{evaluation_results.csv}.
 
 \subsection{Canonical Learned-Composite Performance}
 \label{sec:results:canonical}
@@ -1392,22 +1696,32 @@ Per-deployment threshold calibration and the cold-start coverage gap
 (\S\ref{sec:method}) are the primary levers for precision--recall trade-offs in
 production.
 
-\subsection{Override Ablation}
-\label{sec:override_ablation}
+\subsection{Enriched-Protocol Override Attribution Artifact (Not Primary)}
+\label{sec:override-ablation-enriched-artifact}
 
-\Cref{tab:override_ablation} compares instant-flag overrides enabled vs.\ disabled
-under the canonical EMA builder.
-F1 and recall are \emph{identical} on every dataset: overrides remain architecturally
-active when enabled (Override~3 accounts for 52--62\% of TP \emph{attribution} on
-PersonaChat, BST, and HH), but contribute no incremental detections at
-$\lambda{=}0.50$---the learned composite already flags every true positive.
+\Cref{tab:override-ablation-enriched-artifact} is retained only as an
+\emph{attribution artifact} from the archived positive-enriched per-message
+protocol (\Cref{app:permessage}).
+It is \textbf{not} a primary architectural claim and must not be read as evidence
+that overrides are dispensable.
+Under enrichment, F1/recall can look flat across ON/OFF because the composite
+already saturates recall at the archived operating point; that saturation is an
+artifact of prevalence and sampling, not a general lesson about override value.
+For the primary hybrid ablation---where PR-AUC, low-FPR recall, and Max~$F_1$
+move under overrides---see Table~\ref{tab:override-ablation} and
+\S\ref{sec:ablation-overrides}.
 
 \begin{table}[t]
 \centering
-\caption{Override ablation under canonical EMA profiling ($\lambda{=}0.50$).
-  Overrides ON vs.\ OFF yield identical F1.
-  Comp. 100\%: all TPs attributed to \texttt{composite\_score} with overrides OFF.}
-\label{tab:override_ablation}
+\caption{Enriched-protocol override \emph{attribution} artifact (archived
+  positive-enriched sample; $\lambda{=}0.50$).
+  Not a primary result: flat F1 under enrichment does \emph{not} imply overrides
+  are non-essential.
+  Primary hybrid ablation: Table~\ref{tab:override-ablation},
+  \S\ref{sec:ablation-overrides}.
+  Comp.\ 100\%: all TPs attributed to \texttt{composite\_score} with overrides OFF
+  in this archived protocol.}
+\label{tab:override-ablation-enriched-artifact}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrc}
@@ -1426,10 +1740,10 @@ Anthropic HH       & 0.642 & 0.930 & 0.642 & 0.930 & \checkmark \\
 \end{table}
 
 On a static-centroid profile baseline (legacy \texttt{build\_user\_profile};
-\S\ref{sec:profiling}), prior evaluation runs showed 66--87\% of true positives
-dependent on keyword-level overrides.
-EMA per-user centroids eliminate that dependence at the canonical operating point,
-demonstrating that accurate behavioral modeling can suffice without override signal.
+\S\ref{sec:profiling}), prior enriched-protocol runs showed high TP
+\emph{attribution} to keyword-level overrides.
+Those attribution shares are protocol-local.
+Under the primary hybrid framing (\S\ref{sec:ablation-overrides}), overrides are essential for operational precision and false-alarm suppression under low prevalence, while the sequential residual pathway preserves underlying discriminative ranking.
 
 \subsection{$\lambda$ Sensitivity}
 \label{sec:lambda_sensitivity}
@@ -1443,7 +1757,7 @@ Anthropic HH peaks near 0.64 over the same range.
 We select $\lambda{=}0.50$ as the canonical value---near the plateau optimum on
 BST and HH and within 0.01 F1 of the PersonaChat maximum ($\lambda{=}0.70$,
 F1 $= 0.703$).
-The default $\lambda{=}0.95$ effective in early code revisions is suboptimal on
+The library default $\lambda{=}0.95$ is suboptimal on
 all three datasets under this protocol (F1 drops to 0.63--0.70 at $\lambda{=}1.0$).
 
 \begin{figure}[t]
@@ -1492,8 +1806,9 @@ This suggests linguistic features generate false positives on stylistically dive
 benign turns in PersonaChat, while remaining necessary for full recall.
 Semantic-only configurations achieve the highest precision on PersonaChat (0.944)
 but reduce recall (0.654).
-No single axis dominates uniformly across datasets; the full three-axis composite
-remains the default configuration.
+No single axis dominates uniformly across datasets; the default composite combines
+semantic and temporal scores ($0.9/0.1$), with the linguistic axis available for
+ablation.
 
 \subsection{Baseline Comparison}
 \label{sec:results:baselines}
@@ -1525,7 +1840,7 @@ The rule-based detector produces F1 $= 0.00$ at threshold $0.60$: scores fall be
 $\tau{=}0.60$ at this operating point, indicating a calibration failure rather than a
 fundamental inability to discriminate.\footnote{On the full corrected holdout the
 rule-based detector's AUC-ROC is 0.620
-(\texttt{results/methodology-diagnostics/baselines\_matched\_fpr\_holdout.json}).}
+(\path{results/methodology-diagnostics/baselines_matched_fpr_holdout.json}).}
 This baseline is retained as a lower-bound reference for keyword-only detection.
 Formal significance testing against baselines under the canonical configuration is
 deferred to future work with larger evaluation corpora.
@@ -1546,6 +1861,35 @@ cleanly isolated in the current evaluation due to train-split construction
 (all BST and HH test users fell into the stable-profile bin under the current
 \texttt{max\_users=20} sampling protocol).
 
+\section{PersonaChat Evaluation Note}
+\label{app:personachat}
+
+PersonaChat is \emph{not} included in the primary results table.
+Under our mid-conversation substitution protocol the test slice contains only
+$n_{\mathrm{pos}}{=}6$ positive (substituted) conversations against
+$1515$ negatives (empirical prevalence $\approx 0.394\%$).
+Consequently:
+\begin{itemize}
+  \item Operating recalls at fixed FPR are multiples of $1/6$
+        (e.g., $\mathrm{R}@1\%{=}2/6$, $\mathrm{R}@5\%{=}3/6$ under overrides~ON),
+        so the ``curve'' is too coarse to support stable operating claims;
+  \item Maximum $F_1$ on the $\tau$ grid remains $\le 0.11$ under either
+        overrides~ON or OFF, despite AUROC values of $0.823$~(ON) and
+        $0.934$~(OFF);
+  \item PR-AUC remains $\approx 0.05$--$0.06$, i.e., ranking on an extremely
+        sparse positive set (``ranking on dust'').
+\end{itemize}
+We therefore treat PersonaChat as a \emph{diagnostic} corpus only.
+AUROC movements under override ablation must not be read as evidence of
+deployable detection quality.
+This appendix concerns the per-message diagnostic only; the sequential PersonaChat
+study in \S\ref{sec:cusum} uses 5{,}000 streams (300 substituted episodes), and its
+63.0\% detection rate is not comparable to the $n_{\mathrm{pos}}{=}6$ per-message
+slice above.
+Re-partitioning to $n_{\mathrm{pos}}\!\ge\!100$ without train/calibration leakage
+is left to future data work; until then, all primary claims rest on BST and
+Anthropic-HH.
+
 % ============================================================
 %  References
 % ============================================================
@@ -1556,6 +1900,18 @@ Anthropic.
 \newblock Disrupting the first reported {AI}-orchestrated cyber espionage campaign.
 \newblock \emph{Anthropic News}, November 14, 2025.
 \newblock \url{https://www.anthropic.com/news/disrupting-AI-espionage}
+
+\bibitem{anthropic2026mythos}
+Anthropic.
+\newblock Assessing {Claude Mythos Preview}'s cybersecurity capabilities.
+\newblock \emph{Anthropic News}, April 2026.
+\newblock \url{https://www.anthropic.com/news/mythos-preview}
+
+\bibitem{anthropic2026glasswing}
+Anthropic.
+\newblock Expanding Project Glasswing.
+\newblock \emph{Anthropic News}, 2026.
+\newblock \url{https://www.anthropic.com/news/expanding-project-glasswing}
 
 \bibitem{inan2023llamaguard}
 H.~Inan, K.~Upasani, J.~Chi, R.~Rungta, K.~Iyer, Y.~Mao, \ldots{}
@@ -1578,6 +1934,18 @@ J.~Dai, X.~Pan, R.~Sun, J.~Ji, X.~Xu, M.~Liu, \ldots{}
 \newblock {Safe RLHF}: Safe reinforcement learning from human feedback.
 \newblock In \emph{ICLR 2024}, 2023.
 
+\bibitem{darpa2025aixcc}
+DARPA.
+\newblock {AI Cyber Challenge} marks pivotal inflection point for cyber defense.
+\newblock \emph{DARPA News}, August 8, 2025.
+\newblock \url{https://www.darpa.mil/news/2025/aixcc-results}
+
+\bibitem{farzulla2025redblue}
+M.~Farzulla and A.~Maksakov.
+\newblock Autonomous red team and blue team {AI}: {LLM}-guided adversarial security competition.
+\newblock \emph{ASCRI Working Paper DAI-2513}, 2025.
+\newblock \url{https://systems.ac/5/DAI-2513}.
+
 \bibitem{pku2025saferlhf}
 PKU-SaferLHF.
 \newblock Towards multi-level safety alignment for {LLMs}.
@@ -1599,20 +1967,10 @@ X.~Zhang, Y.~Wang, and H.~Li.
   large language models.
 \newblock \emph{arXiv:2505.04806}, 2025.
 
-\bibitem{chen2025personalized}
-H.~Chen, Y.~Zhang, M.~Liu, and X.~Wang.
-\newblock Personalized attacks of social engineering in multi-turn conversations.
-\newblock \emph{arXiv:2503.15552}, 2025.
-
 \bibitem{google2025userllm}
 Google~Research.
 \newblock {USER-LLM}: Efficient {LLM} contextualization with user embeddings.
 \newblock \url{https://research.google/blog/user-llm-efficient-llm-contextualization-with-user-embeddings/}, 2025.
-
-\bibitem{apple2024personalization}
-Apple Machine Learning Research.
-\newblock On the way to {LLM} personalization: Learning to remember user conversations.
-\newblock \url{https://machinelearning.apple.com/research/on-the-way}, 2024.
 
 \bibitem{li2025difference}
 Z.~Li, Y.~Wang, and M.~Zhang.
@@ -1628,6 +1986,11 @@ X.~Chen, Y.~Liu, and H.~Wang.
 A.~Salemi, S.~Mysore, M.~Bendersky, and H.~Zamani.
 \newblock {PersonalLLM}: Tailoring {LLMs} to individual preferences.
 \newblock In \emph{ICLR 2025}, 2025.
+
+\bibitem{apple2024personalization}
+Apple Machine Learning Research.
+\newblock On the way to {LLM} personalization: Learning to remember user conversations.
+\newblock \url{https://machinelearning.apple.com/research/on-the-way}, 2024.
 
 \bibitem{liu2008isolation}
 F.~T.~Liu, K.~M.~Ting, and Z.-H.~Zhou.
@@ -1662,50 +2025,86 @@ Y.~Zhao, B.~Deng, C.~Shen, Y.~Liu, H.~Lu, and X.~S.~Hua.
   transfer in surface anomaly detection.
 \newblock \emph{Nature Scientific Reports}, 14(1):8409, 2024.
 
+\bibitem{page1954cusum}
+E.~S. Page.
+\newblock Continuous inspection schemes.
+\newblock \emph{Biometrika}, 41(1--2):100--115, 1954.
+\newblock \url{https://doi.org/10.1093/biomet/41.1-2.100}
+
+\bibitem{basseville1993detection}
+M.~Basseville and I.~V. Nikiforov.
+\newblock \emph{Detection of Abrupt Changes: Theory and Application}.
+\newblock Prentice Hall, Englewood Cliffs, NJ, 1993.
+
+\bibitem{davis2006relationship}
+J.~Davis and M.~Goadrich.
+\newblock The relationship between precision-recall and {ROC} curves.
+\newblock In \emph{ICML}, pages 233--240, 2006.
+\newblock \url{https://doi.org/10.1145/1143844.1143874}
+
+\bibitem{saito2015precision}
+T.~Saito and M.~Rehmsmeier.
+\newblock The precision-recall plot is more informative than the {ROC} plot when evaluating binary classifiers on imbalanced datasets.
+\newblock \emph{PLoS ONE}, 10(3):e0118432, 2015.
+\newblock \url{https://doi.org/10.1371/journal.pone.0118432}
+
+\bibitem{he2009imbalanced}
+H.~He and E.~A. Garcia.
+\newblock Learning from imbalanced data.
+\newblock \emph{IEEE Transactions on Knowledge and Data Engineering}, 21(9):1263--1284, 2009.
+\newblock \url{https://doi.org/10.1109/TKDE.2008.239}
+
 \bibitem{darktrace2023ato}
 Darktrace.
 \newblock Account takeover detection: Behavioral analytics for enterprise security.
 \newblock \emph{Darktrace Technical Report}, 2023.
 
-\bibitem{zhang2018personachat}
-S.~Zhang, E.~Dinan, J.~Urbanek, A.~Szlam, D.~Kiela, and J.~Weston.
-\newblock Personalizing dialogue agents: I have a dog, do you have pets too?
-\newblock In \emph{ACL 2018}, 2018.
+\bibitem{zangerle2024pan}
+E.~Zangerle, M.~Mayerl, M.~Potthast, and B.~Stein.
+\newblock Overview of the multi-author writing style analysis task at {PAN} 2024.
+\newblock In \emph{Working Notes of CLEF 2024}, CEUR-WS Vol.~3740, pages 2424--2431, 2024.
+\newblock \url{https://ceur-ws.org/Vol-3740/paper-222.pdf}
 
-\bibitem{aroyo2023dices}
-L.~Aroyo, A.~Taylor, M.~Diaz, C.~Homan, A.~Parrish, G.~Serapio-Garc\'{i}a,
-  \ldots{}
-\newblock {DICES} dataset: Diversity in conversational {AI} evaluation for safety.
-\newblock In \emph{NeurIPS 2023 Datasets and Benchmarks Track}, 2023.
+\bibitem{zangerle2025pan}
+E.~Zangerle, M.~Mayerl, M.~Potthast, and B.~Stein.
+\newblock Overview of the multi-author writing style analysis task at {PAN} 2025.
+\newblock In \emph{Working Notes of CLEF 2025}, CEUR-WS Vol.~4038, pages 3568--3574, 2025.
+\newblock \url{https://ceur-ws.org/Vol-4038/paper_279.pdf}
+
+\bibitem{stamatatos2023pan}
+E.~Stamatatos, K.~Kredens, P.~Pezik, A.~Heini, J.~Bevendorff, B.~Stein, and M.~Potthast.
+\newblock Overview of the authorship verification task at {PAN} 2023.
+\newblock In \emph{Working Notes of CLEF 2023}, CEUR-WS Vol.~3497, pages 2476--2491, 2023.
+\newblock \url{https://ceur-ws.org/Vol-3497/paper-199.pdf}
+
+\bibitem{kumarage2023stylocpa}
+T.~Kumarage, J.~Garland, A.~Bhattacharjee, K.~Trapeznikov, S.~Ruston, and H.~Liu.
+\newblock Stylometric detection of {AI}-generated text in {Twitter} timelines.
+\newblock \emph{arXiv:2303.03697}, 2023.
+\newblock \url{https://arxiv.org/abs/2303.03697}
+
+\bibitem{fei2021chad}
+G.~Fei, S.~Wang, B.~Liu, and L.~Akoglu.
+\newblock Detecting changed-hands online review accounts.
+\newblock \emph{arXiv:2106.15352}, 2021.
+\newblock \url{https://arxiv.org/abs/2106.15352}
+
+\bibitem{brocardo2014aina}
+M.~L. Brocardo, I.~Traore, and I.~Woungang.
+\newblock Toward a framework for continuous authentication using stylometry.
+\newblock In \emph{IEEE AINA}, pages 106--115, 2014.
+\newblock \url{https://doi.org/10.1109/AINA.2014.18}
+
+\bibitem{brocardo2015jcss}
+M.~L. Brocardo, I.~Traore, and I.~Woungang.
+\newblock Authorship verification of e-mail and tweet messages applied for continuous authentication.
+\newblock \emph{Journal of Computer and System Sciences}, 81(8):1429--1440, 2015.
+\newblock \url{https://doi.org/10.1016/j.jcss.2014.12.019}
 
 \bibitem{hf2024sentence}
 HuggingFace.
 \newblock Sentence transformers: State-of-the-art sentence embeddings.
 \newblock \url{https://huggingface.co/sentence-transformers}, 2024.
-
-\bibitem{welford1962note}
-B.~P.~Welford.
-\newblock Note on a method for calculating corrected sums of squares and products.
-\newblock \emph{Technometrics}, 4(3):419--420, 1962.
-
-
-\bibitem{anthropic2026mythos}
-Anthropic.
-\newblock Assessing {Claude Mythos Preview}'s cybersecurity capabilities.
-\newblock \emph{Anthropic News}, April 2026.
-\newblock \url{https://www.anthropic.com/news/mythos-preview}
-
-\bibitem{anthropic2026glasswing}
-Anthropic.
-\newblock Expanding Project Glasswing.
-\newblock \emph{Anthropic News}, 2026.
-\newblock \url{https://www.anthropic.com/news/expanding-project-glasswing}
-
-\bibitem{darpa2025aixcc}
-DARPA.
-\newblock {AI Cyber Challenge} marks pivotal inflection point for cyber defense.
-\newblock \emph{DARPA News}, August 8, 2025.
-\newblock \url{https://www.darpa.mil/news/2025/aixcc-results}
 
 \bibitem{hyndman2021fpp3}
 R.~J.~Hyndman and G.~Athanasopoulos.
@@ -1713,17 +2112,33 @@ R.~J.~Hyndman and G.~Athanasopoulos.
 \newblock OTexts, 2021.
 \newblock \url{https://otexts.com/fpp3/}
 
+\bibitem{welford1962note}
+B.~P.~Welford.
+\newblock Note on a method for calculating corrected sums of squares and products.
+\newblock \emph{Technometrics}, 4(3):419--420, 1962.
+
+\bibitem{zhang2018personachat}
+S.~Zhang, E.~Dinan, J.~Urbanek, A.~Szlam, D.~Kiela, and J.~Weston.
+\newblock Personalizing dialogue agents: I have a dog, do you have pets too?
+\newblock In \emph{ACL 2018}, 2018.
+
 \bibitem{bai2022hh}
 Y.~Bai, A.~Jones, K.~Ndousse, A.~Askell, A.~Chen, N.~DasSarma, \ldots{}
 \newblock Training a helpful and harmless assistant with reinforcement learning from human feedback.
 \newblock \emph{arXiv:2204.05862}, 2022.
 
-\bibitem{farzulla2025redblue}
-M.~Farzulla and A.~Maksakov.
-\newblock Autonomous red team and blue team {AI}: {LLM}-guided adversarial security competition.
-\newblock \emph{ASCRI Working Paper DAI-2513}, 2025.
-\newblock \url{https://systems.ac/5/DAI-2513}.
+\bibitem{aroyo2023dices}
+L.~Aroyo, A.~Taylor, M.~Diaz, C.~Homan, A.~Parrish, G.~Serapio-Garc\'{i}a,
+  \ldots{}
+\newblock {DICES} dataset: Diversity in conversational {AI} evaluation for safety.
+\newblock In \emph{NeurIPS 2023 Datasets and Benchmarks Track}, 2023.
+
+\bibitem{chen2025personalized}
+H.~Chen, Y.~Zhang, M.~Liu, and X.~Wang.
+\newblock Personalized attacks of social engineering in multi-turn conversations.
+\newblock \emph{arXiv:2503.15552}, 2025.
 
 \end{thebibliography}
+
 
 \end{document}

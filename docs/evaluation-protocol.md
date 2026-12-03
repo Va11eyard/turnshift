@@ -124,6 +124,28 @@ length artifacts. Control (`placebo_continuation`):
 - \(n_{\mathrm{sim}}=500\), seed 42.
 - Crossing rate at the FA = 1/1,000 threshold is the length-induced null
   detection rate (0.7% PersonaChat / 0.1% BST in the committed JSON).
+  This control does not hold topic fixed: a donor swap changes both author and
+  topic, so the placebo rules out stream length but not topical drift.
+
+## Donor controls (A1/A3)
+
+Two additional conditions keep stream geometry identical and change only the
+donor segment; run them with the same study script:
+
+```bash
+python tools/build_ato_control_topicmatched.py --dataset personachat   # or bst
+python tools/build_ato_control_evasion.py --dataset personachat        # or bst
+python scripts/sequential_ato_study.py --dataset personachat_topicmatched --with-null-control
+python scripts/sequential_ato_study.py --dataset personachat_evasion_paraphrase
+```
+
+- **topicmatched**: donor segment chosen by local-context embedding match
+  (5 messages before the segment vs the victim's 10 pre-episode messages).
+- **evasion_paraphrase**: donor texts rewritten by a seeded synonym table.
+
+Consolidated results: `results/primary/topic_control_summary.json`.
+The nearest-centroid mimicry condition predates these builders
+(`results/primary/sequential_ato_study_mimicry.json`).
 
 ## Seeds and embedding pin
 
