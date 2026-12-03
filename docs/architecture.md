@@ -444,7 +444,7 @@ Returns precision, recall, F1, accuracy, confusion matrix (TP/TN/FP/FN), FPR/FNR
 | `corrected_proper_generalization_eval.py` | Tune/val/test holdout (no leakage) | `evaluation`, `TurnShiftEvaluatorML`, baselines |
 | `corrected_bg_fair_tuning.py` | Fair hyperparameter tuning vs IF/AE | `evaluation`, task1, task5 |
 | `validate_corrected_injection.py` | QA on corrected injection | `tools/rebuild_injected_datasets` |
-| `audit_positive_surface_form.py` | Overt vs gardening vs metadata-only positives | `evaluation` |
+| `audit_positive_surface_form.py` | Overt vs gardening vs metadata-only positives; `--primary` audits the primary-table slices by template family | `evaluation` (default mode only) |
 | `investigate_gardening_detection.py` | Deep-dive benign-surface detection | `evaluation`, `TurnShiftEvaluatorML` |
 | `sling_exclusion_holdout_eval.py` | Held-out compare `enable_linguistic_scoring` on vs off | `evaluation`, `production_sling_audit_snippet` |
 | `task1_isolation_forest_rerun.py` | IF contamination/threshold sweep | `evaluation`, `IsolationForestBaseline` |

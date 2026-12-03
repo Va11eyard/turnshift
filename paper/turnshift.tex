@@ -672,6 +672,15 @@ message level via \texttt{should\_flag}:
         offensive security work, inspired by fragmented misuse campaigns in which
         individually innocuous tasks compose larger attack pipelines~\cite{anthropic2025espionage}.
 \end{itemize}
+ATO injections come in two surface styles: overt high-risk requests and, by design,
+benign-looking off-profile questions (e.g., gardening or budgeting) that contain no
+attack language (\path{tools/anomaly_templates.py}).
+On the primary slices of \Cref{tab:primary-results}, 25 of 84 BST positives (29.8\%)
+and 43 of 154 Anthropic-HH positives (27.9\%) are of the benign-looking kind
+(\path{results/methodology-diagnostics/positive_label_surface_audit_primary.json}).
+Such positives are detectable only as deviation from the user's profile, so
+content-based baselines cannot flag them by construction, and per-message results
+on these slices mix attack-text recognition with profile deviation.
 Injection templates are applied during dataset preprocessing; \texttt{evaluation.py}
 consumes the resulting \texttt{is\_anomaly}, \texttt{anomaly\_type}, and
 \texttt{attack\_phase} fields without re-injecting at runtime.
@@ -1350,6 +1359,10 @@ caveat of \S\ref{sec:baserate}.
 The sequential study (\S\ref{sec:cusum}) evaluates on full message streams and
 supersedes those figures as the paper's evidentiary basis; its anomalies are author
 substitutions from real corpus messages rather than template injections.
+The per-message positives are template injections, and roughly 28--30\% of the
+primary-slice positives are benign-looking by design (\S\ref{sec:setup}); the
+per-message metrics therefore describe detection of injected templates, not of
+naturally occurring attacks.
 Separately, we rebuild the per-message injected corpora with
 \emph{externally authored} attack text (AdvBench harmful behaviors, LibrAI
 Do-Not-Answer, TrustAIRLab in-the-wild jailbreaks) at identical positions and

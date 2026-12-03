@@ -93,9 +93,20 @@ which is how the paper already frames them.
 
 ### D. Not scorer-dependent
 
+Note on the two label audits. `positive_label_surface_audit.json` covers the archived
+20-user sample and splits positives with a keyword heuristic; the heuristic files
+several overt templates under "benign surface", so its ~50% figure over-counts.
+`positive_label_surface_audit_primary.json`
+(`python scripts/audit_positive_surface_form.py --primary`, no model needed) covers
+the slices behind the paper's primary per-message table (`tab:primary-results`) and
+adds an exact count by injection template family: 25 of 84 BST positives (29.8%) and
+43 of 154 Anthropic-HH positives (27.9%) come from the benign-looking ATO templates.
+The paper cites the exact count.
+
 The composite is never invoked, so the retune cannot affect them:
 `corrected_injection_validation.json`, `corrected_injection_validation_pc.json`,
-`positive_label_surface_audit.json`, `task1_isolation_forest_results.{json,csv}`,
+`positive_label_surface_audit.json`, `positive_label_surface_audit_primary.json`,
+`task1_isolation_forest_results.{json,csv}`,
 `task5_autoencoder_results.{json,csv}`, `task5_ae_fairness_diagnostic.json`,
 `cv_semantic_pr_curve.json` (semantic component alone),
 `wildchat_corpus_acquisition.json`, `deployment_math_audit.json` (arithmetic only),
