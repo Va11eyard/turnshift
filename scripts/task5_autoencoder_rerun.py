@@ -281,7 +281,7 @@ def run_sweep(
             f"FPR={row['fpr']:.4f} AUC={row['auc']:.4f}"
         )
         print(
-            f"  paper Table III: F1={paper['f1']:.3f} R={paper['recall']:.3f} "
+            f"  paper tab:main: F1={paper['f1']:.3f} R={paper['recall']:.3f} "
             f"(delta F1={row['f1'] - paper['f1']:+.3f})"
         )
 

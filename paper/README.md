@@ -22,6 +22,18 @@ The primary-table score export and its user-clustered bootstrap intervals are in
 produced by `scripts/export_primary_table_scores.py` and
 `scripts/primary_table_ci.py`.
 
+Table numbers change between revisions, so the docs and code refer to tables by
+their LaTeX label:
+
+| Label | Table |
+|---|---|
+| `tab:primary-results` | Primary per-message results (BST, Anthropic-HH) |
+| `tab:override-ablation` | Override ablation on the primary slices |
+| `tab:cusum` | Sequential author-substitution detection (headline result) |
+| `tab:controls` | Donor controls (topic-matched, paraphrase, mimicry) |
+| `tab:main` | Archived per-message table (diagnosed artifact). Called "Table III" in early drafts and "Table V" in v1.0.1 |
+| `tab:override-ablation-enriched-artifact` | Archived enriched-protocol override attribution |
+
 ---
 
 ## Compiling

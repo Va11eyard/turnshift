@@ -439,7 +439,7 @@ Returns precision, recall, F1, accuracy, confusion matrix (TP/TN/FP/FN), FPR/FNR
 | `inspect_interfaces.py` | Print analyzer public APIs | `turnshift.analyzers.*`, `evaluator_ml` |
 | `verify_harness_wiring.py` | Harness scores == direct analyzer calls | `diagnostic_harness`, analyzers |
 | `verify_composite_wiring.py` | Harness == `TurnShiftEvaluatorML.evaluate()` | `diagnostic_harness`, `evaluation` |
-| `verify_turnshift_canonical.py` | Reproduce paper Table III | `evaluation.evaluate_method` |
+| `verify_turnshift_canonical.py` | Reproduce the paper's archived per-message table (`tab:main`) | `evaluation.evaluate_method` |
 | `corrected_pipeline_eval.py` | Eval on de-confounded datasets | `evaluation`, task1, task5 |
 | `corrected_proper_generalization_eval.py` | Tune/val/test holdout (no leakage) | `evaluation`, `TurnShiftEvaluatorML`, baselines |
 | `corrected_bg_fair_tuning.py` | Fair hyperparameter tuning vs IF/AE | `evaluation`, task1, task5 |

@@ -71,10 +71,10 @@ which is how the paper already frames them.
 - `diagnostic_gate_eval.json`
 - `gardening_positive_investigation.json` — per-message composites with `s_ling = 1.0`
 - `behaviorguard_canonical_verify.json` (2026-07-20) — a **failed reproduction**
-  of Table V, not an exhibit: canonical λ=0.5 / overrides off / τ=0.60 via
+  of the paper's archived per-message table (`tab:main`), not an exhibit: canonical λ=0.5 / overrides off / τ=0.60 via
   `evaluate_method` on the `evaluation.datasets` defaults of the time, recording
-  `f1_status: MISMATCH` on all three corpora (F1 0.258 / 0.109 / 0.063 vs Table
-  V's 0.693 / 0.794 / 0.642). Table V itself was measured on the *original*
+  `f1_status: MISMATCH` on all three corpora (F1 0.258 / 0.109 / 0.063 vs the
+  table's 0.693 / 0.794 / 0.642). That table was measured on the *original*
   injected corpora with the 07-01 scorer; the corrected-corpus rerun of the same
   enriched protocol is `../archived-per-message-study/corrected_vs_original_comparison.md`
   (F1 0.207 / 0.366 / 0.266), which the paper now discloses.
@@ -85,7 +85,7 @@ which is how the paper already frames them.
 - `stylometric_linguistic_eval.json` (08-11 12:06)
 - `baselines_matched_fpr_holdout.json` (08-11 12:27) — AUC-ROC 0.9532 / AUC-PR 0.2633; cited in the paper
 - `legacy_composite_realistic_prevalence.json` (09-05) — legacy weights pinned,
-  linguistic on (the Table V configuration) on the full corrected holdout:
+  linguistic on (the archived `tab:main` configuration) on the full corrected holdout:
   tp 13 / fp 3,154 → F1 0.0081, FPR 31.1%, AUC-ROC 0.656; plus the
   linguistic-excluded arm (matches group A exactly) and a τ sweep. This is the
   generating artifact for the paper's realistic-prevalence figure

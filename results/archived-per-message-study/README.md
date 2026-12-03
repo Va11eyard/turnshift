@@ -4,13 +4,13 @@ These results are retained as a diagnosed evaluation-methodology artifact per
 the paper section on the base-rate fallacy. They are not primary performance
 claims. See `results/primary/` for the supported sequential detection findings.
 
-Retained for reproducibility of the original Table III protocol. These numbers do
+Retained for reproducibility of the original per-message protocol (paper `tab:main`). These numbers do
 NOT reflect realistic-prevalence performance — see
 `results/methodology-diagnostics/sling_fix_confidence_intervals.json`,
 `results/methodology-diagnostics/threshold_sweep_cv_protocol.json`, and
 `results/primary/sequential_ato_study*.json` for the corrected methodology and results.
 
-Background: the Table III protocol evaluates on a 20-user sample with ~48%
+Background: that protocol evaluates on a 20-user sample with ~48%
 positive prevalence, and these rows were measured on the *original* (confounded)
 `*_processed.json` corpora; the same protocol on the corrected corpora is in
 `corrected_vs_original_comparison.md` (F1 0.207 / 0.366 / 0.266). At the realistic prevalence of the full corrected holdout
@@ -26,7 +26,7 @@ sample); `evaluate.py --max-users 20` no longer regenerates these numbers.
 This file is retained unchanged as the historical record.
 
 `table_v_canonical_verify_2026-07-01.log` is the console log of the run that
-produced the paper's Table V TurnShift rows: it records the FP/TN counts behind
+produced the TurnShift rows of the paper's archived per-message table (`tab:main`): it records the FP/TN counts behind
 the FPR column (23/5, 27/28, 55/9) and the cold-start count (13/20 PersonaChat
 test users with fewer than 10 prior messages) cited in the paper. The FPR values
 also follow arithmetically from `evaluation_results.csv` (precision, recall, n).

@@ -39,7 +39,7 @@ recall $= 0.276$ [0.127, 0.472], precision $= 0.381$ [0.181, 0.616]
 - **Claim scope:** Proof-of-concept on three template families (ATO, social engineering, prompt injection)—not arbitrary anomaly detection.
 - **Statistics:** F1 uses bootstrap 95% CI (message-level resampling, n=5000); recall/precision use exact 95% Clopper–Pearson CIs; do not claim significance or generalization.
 - **Future work:** Dataset coverage expansion is v2 / post-submission, stated explicitly.
-- **Table III footnote:** Attach CIs to F1/recall/precision wherever corrected PersonaChat numbers appear; paper Table III uses a different protocol (20 sampled users, original dataset) and should cross-reference limitations if comparing.
+- **Per-message table (`tab:main`) footnote:** Attach CIs to F1/recall/precision wherever corrected PersonaChat numbers appear; that table uses a different protocol (20 sampled users, original dataset) and should cross-reference limitations if comparing.
 
 ---
 

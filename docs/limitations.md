@@ -56,7 +56,7 @@ They are not softened here.
     has not been evaluated.
 
 11. **Per-message F1 on positive-enriched samples is not a supported claim.**
-    The archived Table III protocol (~48% prevalence) reported F1 of 0.693 /
+    The archived per-message protocol (paper `tab:main`; ~48% prevalence) reported F1 of 0.693 /
     0.794 / 0.642. At the full holdout's 0.29% prevalence the identical
     configuration collapses to F1 = 0.008 with a 31.1% false-positive rate.
     See `results/archived-per-message-study/`.

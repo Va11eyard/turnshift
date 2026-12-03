@@ -2,7 +2,7 @@
 """
 Realistic-prevalence operating point of the archived per-message composite.
 
-Evaluates the configuration behind the archived Table V rows — legacy composite
+Evaluates the configuration behind the archived per-message table rows (paper tab:main) — legacy composite
 weights 0.4/0.35/0.25, linguistic component enabled, overrides off, cosine
 semantic scoring, EMA ProfileManager at lambda=0.50 — on the full corrected
 PersonaChat holdout (every user's 20% per-user tail: 10,165 messages, 29

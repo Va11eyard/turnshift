@@ -88,7 +88,7 @@ python evaluate.py --max-users 20
 # Paper's realistic-prevalence holdout (Sec. "Re-Evaluation at Realistic
 # Prevalence"): corrected PersonaChat, 80/20 tail of ALL 5,000 users =
 # 10,165 messages / 29 positives / 0.29%. Legacy weights 0.4/0.35/0.25,
-# linguistic on (the Table V configuration) -> F1 0.008 / FPR 31.1% at tau=0.60,
+# linguistic on (the archived `tab:main` configuration) -> F1 0.008 / FPR 31.1% at tau=0.60,
 # plus the linguistic-excluded arm and a tau sweep:
 python scripts/legacy_composite_realistic_prevalence.py
 #   -> results/methodology-diagnostics/legacy_composite_realistic_prevalence.json
@@ -126,7 +126,7 @@ Note the two holdout definitions: `evaluate_method` scores only the 750 users in
 computed on the corrected data; `evaluate.py` does **not** reproduce the
 10,165 / 29 figures.
 
-> The Table III / 20-user F1 figures in earlier drafts are retained only as a
+> The archived per-message (`tab:main`) 20-user F1 figures in earlier drafts are retained only as a
 > diagnosed base-rate artifact. Canonical claims use full-holdout and sequential
 > detection metrics — see `results/archived-per-message-study/README.md` and
 > `results/primary/sequential_ato_study*.json`.

@@ -343,7 +343,7 @@ def run_sweep(
             _print_row(row)
             if _close_to_paper(dataset_key, row):
                 optimal_match = True
-                print("  [paper match] within ±0.05 of Table III F1/recall")
+                print("  [paper match] within ±0.05 of paper tab:main F1/recall")
 
         if not optimal_match:
             add_native_01 = True

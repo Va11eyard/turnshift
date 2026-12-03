@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Verify TurnShift canonical Table III row reproduces from evaluate_method().
+Verify TurnShift canonical row of the archived per-message table (paper tab:main) reproduces from evaluate_method().
 
 Canonical config: EMA λ=0.50 (ProfileManager), overrides disabled, τ=0.60.
 

@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import roc_auc_score, f1_score, precision_score, recall_score
 
-# Canonical binary classification threshold in evaluation.py (Table III / τ₂).
+# Canonical binary classification threshold in evaluation.py (archived per-message table, paper tab:main / τ₂).
 # evaluate_method() sets predicted_label = score > 0.60; NOT 0.5.
 PRODUCTION_CLASSIFICATION_THRESHOLD = 0.60
 

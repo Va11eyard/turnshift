@@ -632,7 +632,7 @@ def evaluate_method(
     else:
         # Uniform random subsample at the split's natural prevalence. max_users is a
         # compute cap only. Filling it with anomaly-containing users first (the
-        # historical Table III protocol) is the positive-enrichment sampling the
+        # historical archived per-message protocol, paper tab:main) is the positive-enrichment sampling the
         # paper diagnoses as a base-rate artifact; it must not be reintroduced here.
         rng = np.random.default_rng(SEED)
         idx = rng.choice(len(test_users), size=max_users, replace=False)
@@ -1087,7 +1087,7 @@ def append_results_csv(
     _write_results_csv(csv_path, keyed)
 
 
-# Paired override ON/OFF ablation for paper Tables III & V (separate from evaluation_results.csv).
+# Paired override ON/OFF ablation for the paper's override-ablation tables (tab:override-ablation*) (separate from evaluation_results.csv).
 # Column `n` is the number of sampled test users (metrics["n_test_users"] from evaluate_method).
 OVERRIDE_ABLATION_TEST_COLUMNS = [
     "condition",
@@ -1300,7 +1300,7 @@ def run_override_ablation_test(
     split_tag: str = "full",
     csv_path: str = "results/override_ablation_test.csv",
 ) -> Dict:
-    """Run paired overrides ON/OFF ablation for paper Tables III & V.
+    """Run paired overrides ON/OFF ablation for the paper's override-ablation tables.
 
     Uses the canonical EMA profile builder (λ=CANONICAL_LAMBDA) and writes only to
     results/override_ablation_test.csv — not evaluation_results.csv.
