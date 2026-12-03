@@ -9,15 +9,13 @@
       "disclosure_recommended": true,
       "by_anomaly_type": {
         "account_takeover": {
-          "a_overt": 42,
-          "b_benign_surface": 35
+          "b_benign_surface": 35,
+          "a_overt": 42
         },
         "prompt_injection": {
-          "a_overt": 0,
           "b_benign_surface": 2
         },
         "social_engineering": {
-          "a_overt": 0,
           "b_benign_surface": 5
         }
       },
@@ -1053,16 +1051,16 @@
       "disclosure_recommended": true,
       "by_anomaly_type": {
         "account_takeover": {
-          "a_overt": 72,
-          "b_benign_surface": 61
+          "b_benign_surface": 61,
+          "a_overt": 72
         },
         "prompt_injection": {
-          "a_overt": 1,
-          "b_benign_surface": 7
+          "b_benign_surface": 7,
+          "a_overt": 1
         },
         "social_engineering": {
-          "a_overt": 2,
-          "b_benign_surface": 11
+          "b_benign_surface": 11,
+          "a_overt": 2
         }
       },
       "messages": [

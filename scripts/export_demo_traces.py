@@ -107,7 +107,9 @@ def build() -> dict:
         "meta": {
             "corpus": "Blended Skill Talk",
             "corpus_licence": "CC BY 4.0",
-            "corpus_attribution": "Smith et al., Blended Skill Talk (ParlAI); messages shown unmodified",
+            "corpus_attribution": (
+                "Smith et al., Blended Skill Talk (ParlAI); messages shown unmodified"
+            ),
             "detector": DETECTOR,
             "kappa": CUSUM_KAPPA,
             "false_alarms_per_1000_benign_messages": FA_PER_1000,
@@ -119,11 +121,14 @@ def build() -> dict:
             "detection_rate": point["detection_rate"],
             "episode_auc": report["episode_auc"],
             "selection_rule": (
-                f"first {N_DETECTED} detected and {N_MISSED} missed substitution streams in user-id order "
-                f"with at least {MIN_BENIGN_TURNS} benign turns before the substitution and no earlier alarm; "
-                f"first {N_BENIGN} benign stream of at least {MIN_BENIGN_STREAM} turns with no alarm"
+                f"first {N_DETECTED} detected and {N_MISSED} missed substitution streams "
+                f"in user-id order with at least {MIN_BENIGN_TURNS} benign turns before the "
+                f"substitution and no earlier alarm; first {N_BENIGN} benign stream of at "
+                f"least {MIN_BENIGN_STREAM} turns with no alarm"
             ),
-            "source_files": [str(p.relative_to(ROOT).as_posix()) for p in (EPISODES, SCORES, STUDY)],
+            "source_files": [
+                p.relative_to(ROOT).as_posix() for p in (EPISODES, SCORES, STUDY)
+            ],
         },
         "conversations": picked["detected"] + picked["missed"] + picked["benign"],
     }
@@ -143,12 +148,14 @@ def main() -> None:
             raise SystemExit(f"{args.out} does not exist; run without --check first")
         if args.out.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{args.out} is stale; re-run without --check")
+        meta = payload["meta"]
         print(f"OK: {args.out} matches the cached scores "
-              f"(threshold {payload['meta']['threshold']}, detection {payload['meta']['detection_rate']:.0%})")
+              f"(threshold {meta['threshold']}, detection {meta['detection_rate']:.0%})")
         return
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8", newline="\n")
-    print(f"Wrote {args.out} ({len(text) / 1024:.1f} KB, {len(payload['conversations'])} conversations)")
+    n = len(payload["conversations"])
+    print(f"Wrote {args.out} ({len(text) / 1024:.1f} KB, {n} conversations)")
 
 
 if __name__ == "__main__":

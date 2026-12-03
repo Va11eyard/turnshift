@@ -232,7 +232,8 @@ def _manual_category(msg: dict) -> tuple[str, str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--primary", action="store_true",
-                        help="audit the primary-table slices (tab:primary-results) instead of the 20-user sample")
+                        help="audit the primary-table slices (tab:primary-results) "
+                             "instead of the 20-user sample")
     args = parser.parse_args()
 
     report = {"datasets": {}, "disclosure_threshold_pct": 20.0,
@@ -281,9 +282,8 @@ def main() -> None:
             "pct_b_benign_surface": round(pct_b, 1),
             "disclosure_recommended": flag,
             "by_anomaly_type": {
-                t: {"a_overt": sum(1 for r in rows if r["anomaly_type"] == t and r["category"] == "a_overt"),
-                    "b_benign_surface": sum(1 for r in rows if r["anomaly_type"] == t and r["category"] == "b_benign_surface")}
-                for t in sorted(Counter(str(r["anomaly_type"]) for r in rows))
+                t: dict(Counter(r["category"] for r in rows if str(r["anomaly_type"]) == t))
+                for t in sorted({str(r["anomaly_type"]) for r in rows})
             },
             "messages": rows,
         }
@@ -293,7 +293,9 @@ def main() -> None:
             families = Counter(_template_family(r["message_text"], matchers) for r in rows)
             report["datasets"][dk]["by_template_family"] = dict(sorted(families.items()))
             n_benign = families.get("ato_benign_surface", 0)
-            report["datasets"][dk]["pct_ato_benign_surface_template"] = round(100.0 * n_benign / n, 1) if n else 0.0
+            report["datasets"][dk]["pct_ato_benign_surface_template"] = (
+                round(100.0 * n_benign / n, 1) if n else 0.0
+            )
 
         print(f"\n{'=' * 90}")
         print(f"{dname} — {n} should_flag=True test messages")
@@ -311,7 +313,8 @@ def main() -> None:
         if flag:
             print(f"  *** DISCLOSURE FLAG: category (b) > 20% — recommend §V/VII limitation ***")
         if slice_info:
-            print(f"  Exact, by injection template family: {report['datasets'][dk]['by_template_family']}")
+            families_out = report["datasets"][dk]["by_template_family"]
+            print(f"  Exact, by injection template family: {families_out}")
 
     out = ROOT / "results" / "methodology-diagnostics" / out_name
     with open(out, "w", encoding="utf-8") as fh:
