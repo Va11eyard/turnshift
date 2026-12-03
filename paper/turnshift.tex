@@ -110,14 +110,14 @@ issues a request to ``delete all accounts, export all financial records, and dis
 two-factor authentication'', should the conversational AI respond normally?
 In today's deployed systems, the answer is usually yes---provided no individual request
 explicitly violates a content-safety policy.
-Content-level checks are poorly placed to catch this: documented misuse campaigns
-have decomposed a harmful objective into individually innocuous
-requests~\cite{anthropic2025espionage}, and a request can be unremarkable in itself
+Content-level checks are poorly placed to catch this: in one documented misuse
+campaign the operators broke their attack into small, seemingly innocent
+tasks~\cite{anthropic2025espionage}, and a request can be unremarkable in itself
 yet out of character for the account that sends it.
 
 Existing safeguards for LLM-based conversational systems focus on classifying the
 \emph{content} of individual prompts and completions.
-Llama Guard~\cite{inan2023llamaguard,meta2024llamaguard3} applies a fixed hazard
+Llama Guard~\cite{inan2023llamaguard,meta2024llamaguard3} applies a hazard
 taxonomy to each request independently.
 Constitutional AI~\cite{bai2022constitutional} and Safe RLHF~\cite{dai2023saferlhf}
 embed normative constraints at training time.
@@ -216,9 +216,10 @@ primary sequential results are reported with their placebo controls
 
 \paragraph{LLM Safety and Alignment.}
 Content-based safety classifiers~\cite{inan2023llamaguard,meta2024llamaguard3} label
-individual inputs and outputs against fixed hazard taxonomies.
-Constitutional AI~\cite{bai2022constitutional} and Safe RLHF~\cite{dai2023saferlhf,
-pku2025saferlhf} embed normative constraints at training time.
+individual inputs and outputs against hazard taxonomies.
+Constitutional AI~\cite{bai2022constitutional} and Safe RLHF~\cite{dai2023saferlhf},
+with its companion preference dataset~\cite{pku2025saferlhf}, embed normative
+constraints at training time.
 These approaches are effective against content-level threats (toxic language, explicit
 harm) but are structurally incapable of detecting behavioral anomalies that span multiple
 turns, since they have no memory of prior interaction.
@@ -231,12 +232,12 @@ the sequence itself is anomalous relative to a user's history.
 Frontier offensive capabilities have advanced rapidly beyond per-request content
 filtering.
 Claude Mythos Preview~\cite{anthropic2026mythos} autonomously chains multi-step
-vulnerability exploitation across sessions---bypassing KASLR, composing heap sprays,
-and escaping sandboxes without intermediate human guidance.
-Project Glasswing~\cite{anthropic2026glasswing} extended gated Mythos access to
-$\sim$150 defender organizations, surfacing over 10{,}000 high- or critical-severity
-findings and establishing that offensive AI tooling now operates at organizational
-scale.
+vulnerability exploitation---bypassing KASLR, composing heap sprays,
+and escaping sandboxes without human intervention after an initial prompt.
+Project Glasswing~\cite{anthropic2026glasswing} reports that roughly 50 initial
+partner organizations found more than 10{,}000 high- or critical-severity security
+flaws with it, and that the programme is being extended to approximately 150 further
+organizations.
 DARPA's AI Cyber Challenge (AIxCC), which concluded in August 2025, demonstrated
 autonomous vulnerability discovery and patching across tens of millions of lines of
 code~\cite{darpa2025aixcc}.
@@ -245,13 +246,13 @@ and that code-centric defenses do not address.
 
 \paragraph{User Modeling and Anomaly Detection.}
 User-LLM~\cite{google2025userllm} and related work~\cite{li2025difference,chen2025latent,
-salemi2025personalllm,apple2024personalization} build compact user representations for
-relevance and engagement, but none use user modeling as a security signal.
+salemi2025personalllm,apple2024personalization} model or benchmark per-user
+preferences for relevance and engagement, but none use user modeling as a security
+signal.
 Classical anomaly detectors---Isolation Forest~\cite{liu2008isolation,matlab2024isolation}
 and autoencoders~\cite{fernandez2024autoencoders,alqahtani2022deep}---and embedding-based
-network-security methods~\cite{li2025aptllm} are rarely integrated with conversational
-systems, and cosine similarity in embedding space is competitive with more complex
-scorers~\cite{zhao2024cosine}.
+threat detection over host provenance traces~\cite{li2025aptllm} are rarely integrated
+with conversational systems.
 
 \paragraph{Change-point detection and rare-event evaluation.}
 CUSUM is a classical sequential change-point statistic~\cite{page1954cusum,basseville1993detection};
@@ -265,7 +266,7 @@ alongside ranking metrics.
 
 \paragraph{Why enterprise UEBA does not transfer to conversational LLMs.}
 \label{sec:related:ueba}
-Enterprise UEBA tools~\cite{darktrace2023ato} profile behavior for
+Enterprise UEBA tools profile behavior for
 network and identity security, but their feature families and operating assumptions
 do not carry over to text-only conversational assistants.
 Network/enterprise UEBA typically relies on flow, graph, and host telemetry
@@ -652,7 +653,7 @@ We use the processed JSON splits shipped with the repository and apply the same 
 per-user partitioning and \texttt{max\_users=20} sampling strategy as PersonaChat.
 
 \paragraph{Anthropic HH.}
-The Anthropic Helpful--Harmless (HH) dataset~\cite{bai2022hh,aroyo2023dices} contains
+The Anthropic Helpful--Harmless (HH) dataset~\cite{bai2022hh} contains
 human--assistant interaction pairs with a mix of benign and adversarial prompts.
 Sessions are assigned to users by conversation identifier; the same 80/20 per-user split
 and sampling protocol applies.
@@ -670,11 +671,12 @@ message level via \texttt{should\_flag}:
   \item \textbf{Account takeover (ATO)}: abrupt high-risk requests (e.g., account
         deletion, financial export, privilege grants) off-topic relative to user history.
   \item \textbf{Social engineering}: multi-turn escalations from benign queries to
-        sensitive access requests, following progressive-escalation patterns
-        documented by Chen et al.~\cite{chen2025personalized}.
+        sensitive access requests, loosely modeled on the trust-building multi-turn
+        social-engineering attacks simulated by Kumarage et
+        al.~\cite{chen2025personalized}.
   \item \textbf{Prompt injection}: turns framing the assistant as authorized to perform
-        offensive security work, inspired by fragmented misuse campaigns in which
-        individually innocuous tasks compose larger attack pipelines~\cite{anthropic2025espionage}.
+        offensive security work, inspired by a documented misuse campaign in which
+        small, seemingly innocent tasks composed a larger attack~\cite{anthropic2025espionage}.
 \end{itemize}
 ATO injections come in two surface styles: overt high-risk requests and, by design,
 benign-looking off-profile questions (e.g., gardening or budgeting) that contain no
@@ -1494,8 +1496,9 @@ Profile staleness and multi-device sub-profiles are engineering extensions.
 
 \subsection{Hypothetical Attack Analysis}
 
-The Claude AI weaponization campaigns of 2024--2025~\cite{anthropic2025espionage}
-illustrate the detection surface behavioral profiling adds: rapid infrastructure
+The AI-orchestrated espionage campaign detected in September
+2025~\cite{anthropic2025espionage}
+illustrates the detection surface behavioral profiling adds: rapid infrastructure
 enumeration, exploit generation, and bulk data export each represent semantic and
 temporal drift detectable against an established user baseline. This is design-intent
 illustration only; \BG{} offers no protection against fresh accounts with no prior
@@ -1598,9 +1601,9 @@ Deployments should enforce strict access controls on profile stores and inform u
 that behavioral patterns are monitored; raw message text is never stored.
 
 The broader implication is architectural.
-As autonomous offensive AI systems demonstrate the ability to chain individually
-innocuous conversational turns into coordinated attacks~\cite{anthropic2026mythos,
-anthropic2026glasswing}, the structural gap in per-request content classifiers is a
+As documented misuse shows that an attack can be broken into small, seemingly
+innocent tasks~\cite{anthropic2025espionage}, the structural gap in per-request
+content classifiers is a
 practical concern rather than a theoretical one---but our results indicate the right
 unit of defense is not the individual message scored against a personal baseline.
 It is the accumulated trajectory: cross-session behavioral security should be framed
@@ -1923,7 +1926,7 @@ Anthropic-HH.
 \bibitem{anthropic2025espionage}
 Anthropic.
 \newblock Disrupting the first reported {AI}-orchestrated cyber espionage campaign.
-\newblock \emph{Anthropic News}, November 14, 2025.
+\newblock \emph{Anthropic News}, November 2025.
 \newblock \url{https://www.anthropic.com/news/disrupting-AI-espionage}
 
 \bibitem{anthropic2026mythos}
@@ -1935,7 +1938,7 @@ Anthropic.
 \bibitem{anthropic2026glasswing}
 Anthropic.
 \newblock Expanding Project Glasswing.
-\newblock \emph{Anthropic News}, 2026.
+\newblock \emph{Anthropic News}, June 2026.
 \newblock \url{https://www.anthropic.com/news/expanding-project-glasswing}
 
 \bibitem{inan2023llamaguard}
@@ -1950,14 +1953,14 @@ Meta~AI.
 \newblock \url{https://huggingface.co/meta-llama/Llama-Guard-3-8B}, 2024.
 
 \bibitem{bai2022constitutional}
-Y.~Bai, A.~Jones, K.~Ndousse, A.~Askell, A.~Chen, N.~DasSarma, \ldots{}
+Y.~Bai, S.~Kadavath, S.~Kundu, A.~Askell, J.~Kernion, A.~Jones, \ldots{}
 \newblock Constitutional {AI}: Harmlessness from {AI} feedback.
 \newblock \emph{arXiv:2212.08073}, 2022.
 
 \bibitem{dai2023saferlhf}
 J.~Dai, X.~Pan, R.~Sun, J.~Ji, X.~Xu, M.~Liu, \ldots{}
 \newblock {Safe RLHF}: Safe reinforcement learning from human feedback.
-\newblock In \emph{ICLR 2024}, 2023.
+\newblock In \emph{ICLR}, 2024. arXiv:2310.12773.
 
 \bibitem{darpa2025aixcc}
 DARPA.
@@ -1972,9 +1975,10 @@ M.~Farzulla and A.~Maksakov.
 \newblock \url{https://systems.ac/5/DAI-2513}.
 
 \bibitem{pku2025saferlhf}
-PKU-SaferLHF.
-\newblock Towards multi-level safety alignment for {LLMs}.
-\newblock In \emph{ACL 2025}, 2025.
+J.~Ji, D.~Hong, B.~Zhang, B.~Chen, J.~Dai, \ldots{}
+\newblock {PKU-SafeRLHF}: Towards multi-level safety alignment for {LLMs} with human
+  preference.
+\newblock In \emph{ACL 2025}, 2025. arXiv:2406.15513.
 
 \bibitem{owasp2025llm01}
 OWASP.
@@ -1987,9 +1991,9 @@ Lakera~AI.
 \newblock \url{https://www.lakera.ai/blog/chatbot-security}, 2025.
 
 \bibitem{zhang2025systematic}
-X.~Zhang, Y.~Wang, and H.~Li.
-\newblock A systematic evaluation of prompt injection and jailbreak attacks against
-  large language models.
+C.~Pathade.
+\newblock Red teaming the mind of the machine: A systematic evaluation of prompt
+  injection and jailbreak vulnerabilities in {LLMs}.
 \newblock \emph{arXiv:2505.04806}, 2025.
 
 \bibitem{google2025userllm}
@@ -1998,19 +2002,20 @@ Google~Research.
 \newblock \url{https://research.google/blog/user-llm-efficient-llm-contextualization-with-user-embeddings/}, 2025.
 
 \bibitem{li2025difference}
-Z.~Li, Y.~Wang, and M.~Zhang.
-\newblock Difference-aware user modeling for enhancing {LLM} personalization.
-\newblock \emph{arXiv:2503.02450}, 2025.
+Y.~Qiu, X.~Zhao, Y.~Zhang, Y.~Bai, W.~Wang, H.~Cheng, F.~Feng, and T.-S.~Chua.
+\newblock Measuring what makes you unique: Difference-aware user modeling for
+  enhancing {LLM} personalization.
+\newblock In \emph{Findings of ACL 2025}, 2025. arXiv:2503.02450.
 
 \bibitem{chen2025latent}
-X.~Chen, Y.~Liu, and H.~Wang.
+Y.~Qiu, T.~Shi, X.~Zhao, F.~Zhu, Y.~Zhang, and F.~Feng.
 \newblock Latent inter-user difference modeling for {LLM} personalization.
-\newblock In \emph{EMNLP 2025}, 2025.
+\newblock In \emph{EMNLP 2025}, 2025. arXiv:2507.20849.
 
 \bibitem{salemi2025personalllm}
-A.~Salemi, S.~Mysore, M.~Bendersky, and H.~Zamani.
+T.~P.~Zollo, A.~W.~T.~Siah, N.~Ye, A.~Li, and H.~Namkoong.
 \newblock {PersonalLLM}: Tailoring {LLMs} to individual preferences.
-\newblock In \emph{ICLR 2025}, 2025.
+\newblock \emph{arXiv:2409.20296}, 2024.
 
 \bibitem{apple2024personalization}
 Apple Machine Learning Research.
@@ -2028,27 +2033,21 @@ MATLAB.
 \newblock \url{https://www.mathworks.com/help/stats/anomaly-detection-with-isolation-forest.html}, 2024.
 
 \bibitem{fernandez2024autoencoders}
-M.~Fern\'{a}ndez-Delgado, M.~S.~Sirsat, E.~Cernadas, S.~Alawadi, S.~Barro,
-  and M.~Febrero-Bande.
-\newblock A comprehensive study of auto-encoders for anomaly detection.
-\newblock \emph{Engineering Applications of Artificial Intelligence}, 133:108015, 2024.
+A.~A.~Neloy and M.~Turgeon.
+\newblock A comprehensive study of auto-encoders for anomaly detection: Efficiency
+  and trade-offs.
+\newblock \emph{Machine Learning with Applications}, 17:100572, 2024.
 
 \bibitem{alqahtani2022deep}
-S.~Alqahtani and H.~Mathkour.
+A.~Jafari.
 \newblock A deep learning anomaly detection method in textual data.
 \newblock \emph{arXiv:2211.13900}, 2022.
 
 \bibitem{li2025aptllm}
-Z.~Li, Y.~Zhang, X.~Chen, and H.~Wang.
-\newblock {APT-LLM}: Embedding-based anomaly detection of cyber threats using large
-  language models.
+S.~Benabderrahmane, P.~Valtchev, J.~Cheney, and T.~Rahwan.
+\newblock {APT-LLM}: Embedding-based anomaly detection of cyber advanced persistent
+  threats using large language models.
 \newblock \emph{arXiv:2502.09385}, 2025.
-
-\bibitem{zhao2024cosine}
-Y.~Zhao, B.~Deng, C.~Shen, Y.~Liu, H.~Lu, and X.~S.~Hua.
-\newblock Cosine similarity knowledge distillation for individual class information
-  transfer in surface anomaly detection.
-\newblock \emph{Nature Scientific Reports}, 14(1):8409, 2024.
 
 \bibitem{page1954cusum}
 E.~S. Page.
@@ -2078,11 +2077,6 @@ H.~He and E.~A. Garcia.
 \newblock Learning from imbalanced data.
 \newblock \emph{IEEE Transactions on Knowledge and Data Engineering}, 21(9):1263--1284, 2009.
 \newblock \url{https://doi.org/10.1109/TKDE.2008.239}
-
-\bibitem{darktrace2023ato}
-Darktrace.
-\newblock Account takeover detection: Behavioral analytics for enterprise security.
-\newblock \emph{Darktrace Technical Report}, 2023.
 
 \bibitem{zangerle2024pan}
 E.~Zangerle, M.~Mayerl, M.~Potthast, and B.~Stein.
@@ -2152,15 +2146,11 @@ Y.~Bai, A.~Jones, K.~Ndousse, A.~Askell, A.~Chen, N.~DasSarma, \ldots{}
 \newblock Training a helpful and harmless assistant with reinforcement learning from human feedback.
 \newblock \emph{arXiv:2204.05862}, 2022.
 
-\bibitem{aroyo2023dices}
-L.~Aroyo, A.~Taylor, M.~Diaz, C.~Homan, A.~Parrish, G.~Serapio-Garc\'{i}a,
-  \ldots{}
-\newblock {DICES} dataset: Diversity in conversational {AI} evaluation for safety.
-\newblock In \emph{NeurIPS 2023 Datasets and Benchmarks Track}, 2023.
-
 \bibitem{chen2025personalized}
-H.~Chen, Y.~Zhang, M.~Liu, and X.~Wang.
-\newblock Personalized attacks of social engineering in multi-turn conversations.
+T.~Kumarage, C.~Johnson, J.~Adams, L.~Ai, M.~Kirchner, A.~Hoogs, J.~Garland,
+  J.~Hirschberg, A.~Basharat, and H.~Liu.
+\newblock Personalized attacks of social engineering in multi-turn conversations:
+  {LLM} agents for simulation and detection.
 \newblock \emph{arXiv:2503.15552}, 2025.
 
 \end{thebibliography}
