@@ -230,7 +230,7 @@ def _manual_category(msg: dict) -> tuple[str, str]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--primary", action="store_true",
                         help="audit the primary-table slices (tab:primary-results) instead of the 20-user sample")
     args = parser.parse_args()
