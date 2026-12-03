@@ -67,28 +67,30 @@
 % ── Abstract ─────────────────────────────────────────────────
 \begin{abstract}
 Conversational safety systems classify individual messages, yet account takeover and
-social engineering unfold across turns. Per-message detectors are also evaluated on
-positive-enriched samples, which hides catastrophic false-positive rates at deployment
-prevalence. We quantify this base-rate artifact: a learned composite with F1 $=0.693$
-on an enriched PersonaChat sample collapses to F1 $=0.008$ (precision $0.004$,
-31.1\% false-positive rate) on the full 10{,}165-message holdout at 0.29\% prevalence.
-We then present \BG{}, a model-agnostic hybrid detector that combines per-user
-exponential-moving-average embedding profiles, a composite deviation score, sparse
-operating-point overrides, and CUSUM accumulation. On the primary Blended Skill Talk
-and Anthropic-HH slices, the hybrid reaches AUROC $0.723$/$0.740$, PR-AUC
-$0.495$/$0.386$, and recall at 1\% false-positive rate $0.405$/$0.318$. A sequential
-CUSUM variant detects mid-conversation author substitution with episode AUC
-$0.974$/$0.900$/$0.795$ on PersonaChat/BST/Anthropic-HH and
-$63.0\%$/$35.0\%$/$20.0\%$ detection at one false alarm per 1{,}000 benign messages
-(median delay $4$/$5$/$5.5$). A length-matched placebo detects $0.7\%$/$0.1\%$/$1.17\%$, and a topic-matched
-donor control holds context approximately fixed while detection stays at
-$62.0\%$/$25.7\%$ (versus $63.0\%$/$35.0\%$ for random donors), indicating the
-signal is predominantly authorship rather than topical drift; style-matched
-donors remain the strongest known degradation ($35.0\%$ on PersonaChat).
-PersonaChat is a persona-conditioned upper bound rather than a deployment
-estimate. The central lesson is that rare-event conversational detection must report
-prevalence-aware ranking metrics and sequential operating points, not enriched-sample
-F1. Code and artifacts are released.
+social engineering unfold across turns. We ask whether a change of author in the
+middle of a conversation can be detected from behavior alone. \BG{} keeps a per-user
+exponential-moving-average embedding profile, and its sequential detector accumulates
+each message's standardized distance to that profile with CUSUM. On an
+author-substitution proxy for account takeover, in which 5--10 messages from another
+user are appended to a stream, the detector reaches episode AUC
+$0.974$/$0.900$/$0.795$ on PersonaChat/BST/Anthropic-HH and detects
+$63.0\%$/$35.0\%$/$20.0\%$ of episodes at one false alarm per 1{,}000 benign messages
+(median delay $4$/$5$/$5.5$ messages). A length-matched placebo detects
+$0.7\%$/$0.1\%$/$1.17\%$, and a topic-matched donor control holds context
+approximately fixed while detection stays at $62.0\%$/$25.7\%$ (versus
+$63.0\%$/$35.0\%$ for random donors), indicating the signal is predominantly
+authorship rather than topical drift; style-matched donors remain the strongest
+known degradation ($35.0\%$ on PersonaChat). PersonaChat is a persona-conditioned
+upper bound rather than a deployment estimate, and no real incident data is used.
+The sequential framing is motivated by a base-rate artifact that we quantify: a
+per-message composite with F1 $=0.693$ on a positive-enriched PersonaChat sample
+collapses to F1 $=0.008$ (precision $0.004$, 31.1\% false-positive rate) on the full
+10{,}165-message holdout at 0.29\% prevalence. As a secondary result, a per-message
+hybrid with sparse operating-point overrides reaches AUROC $0.723$/$0.740$, PR-AUC
+$0.495$/$0.386$, and recall at 1\% false-positive rate $0.405$/$0.318$ on
+BST/Anthropic-HH. The central lesson is that rare-event conversational detection
+must report prevalence-aware ranking metrics and sequential operating points, not
+enriched-sample F1. Code and artifacts are released.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -163,29 +165,31 @@ $\lambda{=}0.50$, selected via a full $\lambda$-sensitivity sweep
 % Contribution statement revised after full-holdout re-evaluation and the
 % sequential-detection study (\S\ref{sec:baserate}, \S\ref{sec:cusum}).
 The main contributions are:
-(1)~adapting behavioral profiling to conversational LLMs via a per-user EMA
-centroid mechanism without storing raw text, with sequential accumulation as the
-primary detection framing;
-(2)~a composite anomaly scorer over semantic, linguistic, and temporal deviations,
-with a canonical configuration that disables the linguistic component, optional
-profile-conditioned overrides, and an open-source reproducible evaluation pipeline
-with override ablations, $\lambda$-sensitivity analysis, and user-clustered
-bootstrap confidence intervals;
-(3)~the diagnosis of a \emph{base-rate evaluation artifact} in sparse behavioral
-anomaly detection: fixed-threshold F1 measured on a positive-enriched sample
-(48\% prevalence, F1 $= 0.693$) collapses to F1 $= 0.008$ at the realistic 0.29\%
-prevalence of the full holdout, traced to a weakly discriminative composite whose
-31\% benign flag rate is masked by enrichment (\S\ref{sec:baserate}); and
-(4)~a sequential author-substitution study, an account-takeover proxy, showing that
+(1)~a sequential author-substitution study, an account-takeover proxy, showing that
 CUSUM accumulation over per-user embedding residuals recovers the behavioral signal
 that per-message scoring cannot---AUC 0.974 with 63.0\% episode detection at a
 false-alarm budget of 1 per 1{,}000 benign messages on PersonaChat, replicated at
 AUC 0.900 and 35.0\% on Blended Skill Talk and AUC 0.795 and 20.0\% on Anthropic-HH,
 with a length-matched placebo control that rules out stream length but not topic
 (\S\ref{sec:cusum}) and donor controls that isolate authorship from topical drift
-(\S\ref{sec:cusum:controls}).
+(\S\ref{sec:cusum:controls});
+(2)~the diagnosis of a \emph{base-rate evaluation artifact} in sparse behavioral
+anomaly detection, which motivates the sequential framing: fixed-threshold F1
+measured on a positive-enriched sample
+(48\% prevalence, F1 $= 0.693$) collapses to F1 $= 0.008$ at the realistic 0.29\%
+prevalence of the full holdout, traced to a weakly discriminative composite whose
+31\% benign flag rate is masked by enrichment (\S\ref{sec:baserate});
+(3)~adapting behavioral profiling to conversational LLMs via a per-user EMA
+centroid mechanism without storing raw text, which supplies the residuals for
+sequential accumulation; and
+(4)~as a secondary result, a composite anomaly scorer over semantic, linguistic, and
+temporal deviations,
+with a canonical configuration that disables the linguistic component, optional
+profile-conditioned overrides, and an open-source reproducible evaluation pipeline
+with override ablations, $\lambda$-sensitivity analysis, and user-clustered
+bootstrap confidence intervals.
 The original positive-enriched per-message benchmark is
-retained only in \Cref{app:permessage} as a diagnosed exhibit of contribution~(3),
+retained only in \Cref{app:permessage} as a diagnosed exhibit of contribution~(2),
 not as a primary performance claim; validation on real-world adversarial corpora
 remains future work.
 PersonaChat is retained as a diagnostic upper bound; the primary per-message results
@@ -1527,9 +1531,12 @@ than deploying the detector. The threat model and limitations are stated in
 Code, evaluation scripts, cached sequential scores, and the primary-table score
 export are available at \url{https://github.com/Va11eyard/turnshift} under the MIT
 license. The paper is released under CC BY 4.0. Raw PersonaChat, Blended Skill Talk,
-and Anthropic-HH text is not redistributed except the derived episode files, which
-are included for reproducibility subject to the upstream terms; see
-\texttt{THIRD\_PARTY\_NOTICES.md}. The primary table is reproducible from
+and Anthropic-HH text is not redistributed, with one exception: the derived
+PersonaChat and Blended Skill Talk episode files are included for reproducibility
+subject to the upstream terms. For Anthropic-HH only the cached scores and result
+files are included (their file names carry the label \texttt{wildchat}); the episode
+file is rebuilt with \path{tools/build_ato_episode_dataset.py}. See
+\texttt{THIRD\_PARTY\_NOTICES.md} and \path{datasets/README.md}. The primary table is reproducible from
 \path{paper/data/primary_table_scores.csv} via \path{scripts/primary_table_ci.py}.
 
 % ============================================================
@@ -1568,12 +1575,12 @@ Re-evaluation at realistic anomaly prevalence retracted the claim: at 0.29\%
 prevalence on the full PersonaChat holdout, the same configuration collapses to
 F1 $= 0.008$ with a 31.1\% false-positive rate---an artifact of positive-enriched
 sampling masking a weakly discriminative per-message classifier (\S\ref{sec:baserate}).
-The first contribution of this paper is that diagnosis itself, together with the
+One contribution of this paper is that diagnosis itself, together with the
 evaluation standard it forces on sparse behavioral anomaly detection: full-holdout
 ranking metrics with confidence intervals, fixed false-alarm budgets instead of
 fixed score thresholds, and null controls accompanying sequential detection claims.
 
-The second contribution is the demonstration that, under the author-substitution
+The primary result is the demonstration that, under the author-substitution
 proxy, the per-user behavioral signal is too weak for per-message thresholding but
 is recovered by sequential accumulation.
 A CUSUM statistic over embedding residuals against frozen \BG{} profiles detects
