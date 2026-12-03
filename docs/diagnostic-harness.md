@@ -10,7 +10,7 @@ using **real** `SemanticAnalyzerML`, `LinguisticAnalyzerML`, and `TemporalAnalyz
 ```powershell
 $env:HF_HUB_OFFLINE = "1"
 $env:TRANSFORMERS_OFFLINE = "1"
-$env:PYTHONPATH = "E:\PyCharm 2025.2.1.1\BehaviorGuard\src"
+$env:PYTHONPATH = "$PWD\src"
 ```
 
 ## Step 1 — Interface discovery

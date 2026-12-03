@@ -15,6 +15,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!website/src/lib/
 lib64/
 parts/
 sdist/
@@ -220,13 +221,17 @@ sentence_transformers/
 # in your user global gitignore (e.g. ~/.cache/huggingface/).
 
 # Evaluation outputs (default-ignore). Only structured buckets are tracked.
-results/
+results/*
 !results/primary/
 !results/primary/**
 !results/archived-per-message-study/
 !results/archived-per-message-study/**
 !results/methodology-diagnostics/
 !results/methodology-diagnostics/**
+# Service latency belongs to the unpublished service/ sidecar.
+results/methodology-diagnostics/service_latency.json
+# Anthropic-HH sequential score cache (file name says wildchat; see datasets/README.md).
+!results/sequential_ato_scores_wildchat.npz
 outputs/
 *.json.out
 evaluation_results/
@@ -235,13 +240,14 @@ full_evaluation_results.json
 # Python (broader venv; template above has env/, venv/, .venv)
 .venv/
 
-# Data — do NOT push real TSARKA/FMA/Dana datasets
+# Data — do NOT push raw or private datasets
 data/raw/
 data/processed/
 # Exception (force-added, tracked despite this rule): datasets/*_ato_episodes.json —
 # seeded author-substitution episode benchmarks (built from public PersonaChat/BST,
 # no sensitive data) committed in 9d02121 so the sequential-ATO study is reproducible.
-datasets/
+datasets/*
+!datasets/README.md
 
 # JSONL: ignore by default; allow tiny synthetic fixtures
 *.jsonl
@@ -275,4 +281,12 @@ paper/*
 !paper/*.tex
 !paper/figures/
 !paper/figures/**
+!paper/data/
+!paper/data/**
 paper/figures/*.pdf
+
+# Not part of the public repo
+service/
+vibe_videos/
+website/node_modules/
+website/dist/
