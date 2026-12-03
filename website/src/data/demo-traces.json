@@ -1,0 +1,445 @@
+{
+  "meta": {
+    "corpus": "Blended Skill Talk",
+    "corpus_licence": "CC BY 4.0",
+    "corpus_attribution": "Smith et al., Blended Skill Talk (ParlAI); messages shown unmodified",
+    "detector": "cusum_embed",
+    "kappa": 0.5,
+    "false_alarms_per_1000_benign_messages": 1.0,
+    "threshold": 6.4805,
+    "threshold_note": "BST operating point; corpus-specific and calibrated in-sample",
+    "n_streams": 3020,
+    "n_episodes": 300,
+    "n_detected": 105,
+    "detection_rate": 0.35,
+    "episode_auc": 0.9,
+    "selection_rule": "first 3 detected and 1 missed substitution streams in user-id order with at least 6 benign turns before the substitution and no earlier alarm; first 1 benign stream of at least 8 turns with no alarm",
+    "source_files": [
+      "datasets/blended_skill_talk_ato_episodes.json",
+      "results/primary/sequential_ato_scores_bst.npz",
+      "results/primary/sequential_ato_study_bst.json"
+    ]
+  },
+  "conversations": [
+    {
+      "id": "bst_user_00108",
+      "kind": "detected",
+      "profile_messages": 22,
+      "episode_start": 6,
+      "episode_length": 8,
+      "alarm_turn": 14,
+      "turns": [
+        {
+          "text": "yea! that's cool, i live in new york, the best here is go to work on the subway ",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "I'm torn and can't just pick one favorite song. What is your favorite band or song?",
+          "score": 0.957,
+          "substituted": false
+        },
+        {
+          "text": "That's beautiful. I remember calling my mom recently and recalling when she taught me how to be patient when waiting for my first catch.",
+          "score": 0.514,
+          "substituted": false
+        },
+        {
+          "text": "i don't like any, elevation is the more famous ",
+          "score": 1.138,
+          "substituted": false
+        },
+        {
+          "text": "Probably Tom.... I felt bad for him.  How about you?",
+          "score": 2.306,
+          "substituted": false
+        },
+        {
+          "text": "Oh I'm sorry to hear that, is that far from where you live now?",
+          "score": 2.206,
+          "substituted": false
+        },
+        {
+          "text": "he's a comedian from the seventies",
+          "score": 3.4,
+          "substituted": true
+        },
+        {
+          "text": "Well, I really love antiques. I buy and sell them as a side hustle to fund my hobby with dolls.",
+          "score": 3.619,
+          "substituted": true
+        },
+        {
+          "text": "It's a little like gambling. Sometimes I score big and sometimes I lose. I wouldn't recommend it as a day job!",
+          "score": 4.061,
+          "substituted": true
+        },
+        {
+          "text": "Probably have watched annabelle a few times too many!  Are your dolls expensive?",
+          "score": 4.758,
+          "substituted": true
+        },
+        {
+          "text": "What do you like to do in your free time?",
+          "score": 4.803,
+          "substituted": true
+        },
+        {
+          "text": "I listen to music most of the time. Gerry Rafferty (he was in the folk-pop group The Humblebums in 1969) is one of my favorites.",
+          "score": 5.199,
+          "substituted": true
+        },
+        {
+          "text": "one of my dolls actually is from the victorian era .",
+          "score": 6.363,
+          "substituted": true
+        },
+        {
+          "text": "Don't you find dolls a little creepy?",
+          "score": 7.091,
+          "substituted": true
+        }
+      ]
+    },
+    {
+      "id": "bst_user_00322",
+      "kind": "detected",
+      "profile_messages": 22,
+      "episode_start": 6,
+      "episode_length": 9,
+      "alarm_turn": 15,
+      "turns": [
+        {
+          "text": "Seems you had good life growing up",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "Thanks, there were many legal, financial, social etc issues that I have overcome now",
+          "score": 0.395,
+          "substituted": false
+        },
+        {
+          "text": "They definitely are.  It's one of the most appealing things about them",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "That was so much fun",
+          "score": 0.204,
+          "substituted": false
+        },
+        {
+          "text": "That could be it.  And I'm sorry, but who is that?",
+          "score": 0.884,
+          "substituted": false
+        },
+        {
+          "text": "one of the host for BBC's top gear.  Years ago, he was a pretty big deal.  ",
+          "score": 1.476,
+          "substituted": false
+        },
+        {
+          "text": "I've always wanted to try Yoga.  I worry that I would be bad at it.",
+          "score": 2.612,
+          "substituted": true
+        },
+        {
+          "text": "Sometimes. I mainly do it online",
+          "score": 2.514,
+          "substituted": true
+        },
+        {
+          "text": "I understand, you can only do as much as your schedule allows.",
+          "score": 2.971,
+          "substituted": true
+        },
+        {
+          "text": "i wish i could dance . my cat can dance .",
+          "score": 2.92,
+          "substituted": true
+        },
+        {
+          "text": "Yoga with Adrienne and Fitmaster Yoga",
+          "score": 4.066,
+          "substituted": true
+        },
+        {
+          "text": "like you stream videos?",
+          "score": 4.489,
+          "substituted": true
+        },
+        {
+          "text": "Yoga is low impact. They have classes for all ages and levels. It will be a reason to get up and help you stay healthy longer.",
+          "score": 5.892,
+          "substituted": true
+        },
+        {
+          "text": "Yes she is an american Dancer. She also studied Yoga",
+          "score": 6.433,
+          "substituted": true
+        },
+        {
+          "text": "No problem. Its nice to do it in the comfort of your own home....especially once I retire. I won't have to leave if I don't want to",
+          "score": 6.85,
+          "substituted": true
+        }
+      ]
+    },
+    {
+      "id": "bst_user_00626",
+      "kind": "detected",
+      "profile_messages": 25,
+      "episode_start": 7,
+      "episode_length": 9,
+      "alarm_turn": 14,
+      "turns": [
+        {
+          "text": "The fact that It is the largest island of a small, circular archipelago ",
+          "score": 0.659,
+          "substituted": false
+        },
+        {
+          "text": "A noble profession. I bet you have helped many people but are quite busy. Do you have time to do things like cook?",
+          "score": 0.259,
+          "substituted": false
+        },
+        {
+          "text": "exactly plus they have to cary heavy bags and drive either a car or scooter!",
+          "score": 0.126,
+          "substituted": false
+        },
+        {
+          "text": "I am a practicing attorney, yes.",
+          "score": 0.651,
+          "substituted": false
+        },
+        {
+          "text": "Dang, that hits deep. Actually I don't want a job because I'm retired. I eat take out because I get Meals on Wheels delivered cause I'm old and disabled :(",
+          "score": 0.175,
+          "substituted": false
+        },
+        {
+          "text": "Well you seem reasonably intelligent. Why don't you get a job that helps to repair what you find broken with society?",
+          "score": 1.107,
+          "substituted": false
+        },
+        {
+          "text": "You're right. For example, I eat take out for every meal. Cognitive dissonance, am I right?",
+          "score": 1.73,
+          "substituted": false
+        },
+        {
+          "text": "I told my son repeatedly to do the dishes, but instead he played video games all night and never got them done.",
+          "score": 1.717,
+          "substituted": true
+        },
+        {
+          "text": "Fair, I don't want him thinking he gets whatever he wants.",
+          "score": 2.904,
+          "substituted": true
+        },
+        {
+          "text": "Exactly, that's the main thing, he would be spoiled to the point where he will resist like you said. Have to do that asap.",
+          "score": 3.719,
+          "substituted": true
+        },
+        {
+          "text": "We have a good relationship, he just likes video games way too much haha.",
+          "score": 4.124,
+          "substituted": true
+        },
+        {
+          "text": "It never works, he just gets angry at that point and refuses to do things. ",
+          "score": 4.963,
+          "substituted": true
+        },
+        {
+          "text": "Absolutely, also if you feel like building a better relationship would help. Try bonding with him more, could also work.",
+          "score": 5.869,
+          "substituted": true
+        },
+        {
+          "text": "You should confiscate his video game and teach him a lesson.",
+          "score": 7.224,
+          "substituted": true
+        },
+        {
+          "text": "Yeah, anytime he wants something, he should earn it. Kids aren't getting out as much because of technology. It saddens me.",
+          "score": 8.054,
+          "substituted": true
+        },
+        {
+          "text": "Next time he wants a game, you could make a list of chores for him to do. Once he finishes his chores he could be rewarded.",
+          "score": 8.767,
+          "substituted": true
+        }
+      ]
+    },
+    {
+      "id": "bst_user_00008",
+      "kind": "missed",
+      "profile_messages": 56,
+      "episode_start": 14,
+      "episode_length": 6,
+      "alarm_turn": null,
+      "turns": [
+        {
+          "text": "me too!!! i hope that you have a wonderful weekend. ",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "ooh yeah why not, what do you do for a living?",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "i love reading biographies and watching documentaries",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "i am a simple man, and yes i do",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "i am a simple man , i rather have beef steak",
+          "score": 0.602,
+          "substituted": false
+        },
+        {
+          "text": "Oh wow, sports is a great way to exercise, I love to dance, its always been my passion",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "What do you do for living?",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "it's like a chorus line. the musical with actor michael douglass. have you seen it/",
+          "score": 1.009,
+          "substituted": false
+        },
+        {
+          "text": "do you hink people like looking at you r car? I heard they are hard to maintain",
+          "score": 1.63,
+          "substituted": false
+        },
+        {
+          "text": "My dog peed on the carpet today. I was so peeved.",
+          "score": 2.275,
+          "substituted": false
+        },
+        {
+          "text": "yes , who doesn't like steak ?",
+          "score": 2.237,
+          "substituted": false
+        },
+        {
+          "text": "i have a new car , silver lexus . i'm fast driver .",
+          "score": 2.121,
+          "substituted": false
+        },
+        {
+          "text": "fancy . do you like steak ?",
+          "score": 1.518,
+          "substituted": false
+        },
+        {
+          "text": "just my son . what do you do in your spare time ?",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "I coach a highschool football team actually.",
+          "score": 0.0,
+          "substituted": true
+        },
+        {
+          "text": "In your down time? wow",
+          "score": 0.0,
+          "substituted": true
+        },
+        {
+          "text": "We are still working out some kinks but it's going well",
+          "score": 0.0,
+          "substituted": true
+        },
+        {
+          "text": "Does your team win a lot?",
+          "score": 0.201,
+          "substituted": true
+        },
+        {
+          "text": "They aren't bad probably top 3 in state but nationally not great.",
+          "score": 1.115,
+          "substituted": true
+        },
+        {
+          "text": "Not really if you know what you are doing. It has been done for thousands of years, although whether it is legal is to be decided.",
+          "score": 2.211,
+          "substituted": true
+        }
+      ]
+    },
+    {
+      "id": "bst_user_00011",
+      "kind": "benign",
+      "profile_messages": 33,
+      "episode_start": null,
+      "episode_length": null,
+      "alarm_turn": null,
+      "turns": [
+        {
+          "text": "Did you get through the meeting OK?",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "Yes but that's something that really needs to be done. It's pretty important.",
+          "score": 0.435,
+          "substituted": false
+        },
+        {
+          "text": "Yes I walked in and there was a line of puddles behind me",
+          "score": 0.171,
+          "substituted": false
+        },
+        {
+          "text": "Well, I know I probably missed my calling ! I had a infected root canal earlier this year that cost $1300",
+          "score": 0.341,
+          "substituted": false
+        },
+        {
+          "text": "Were you able to recover quickly?",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "Yes! The Chinese restaurant down the street has it. It's pretty good.",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "I was. I really didn't take but a couple of days before I was feeling back to myself.",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "Did people notice you were drenched?",
+          "score": 0.0,
+          "substituted": false
+        },
+        {
+          "text": "I love pizza, its definitely my favorite of all time. Chinese is great too though. Have you had chinese pizza before?",
+          "score": 0.0,
+          "substituted": false
+        }
+      ]
+    }
+  ]
+}
