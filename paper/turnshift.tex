@@ -813,8 +813,8 @@ CI = 95\% percentile bootstrap with 2{,}000 user-clustered resamples
 (users sampled with replacement; thresholds and $\tau$ recomputed within each
 resample for $\mathrm{R}@\mathrm{FPR}$ and Max~$F_1$).
 PersonaChat is excluded from the primary table (Appendix~\ref{app:personachat}).
-Reproducible from \path{paper/data/primary_table_scores.csv} via
-\path{scripts/primary_table_ci.py}.}
+Reproducible from \texttt{paper/data/primary\_table\_scores.csv} via
+\texttt{scripts/primary\_table\_ci.py}.}
 \label{tab:primary-results}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -844,7 +844,7 @@ Disabling overrides \emph{raises} AUROC on BST but \emph{lowers} PR-AUC on both
 datasets and harms Max~$F_1$; on Anthropic-HH, ON has higher point estimates for
 AUROC, PR-AUC, and $\mathrm{R}@1\%$. CIs for ON are in
 Table~\ref{tab:primary-results}; ON/OFF intervals are in
-\path{paper/data/primary_table_ci.json}.}
+\texttt{paper/data/primary\_table\_ci.json}.}
 \label{tab:override-ablation}
 \small
 \setlength{\tabcolsep}{3.5pt}

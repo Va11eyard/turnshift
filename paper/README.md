@@ -8,8 +8,10 @@
 >
 > **Preprint, not peer reviewed.**
 >
-> **Build status (2026-10-22):** the checked-in PDF predates this revision. Run
-> `tectonic turnshift.tex` before posting the arXiv version.
+> **Build (2026-12-04):** builds cleanly with three `pdflatex turnshift.tex` passes
+> (TeX Live 2026; no BibTeX step, the bibliography is inline). Needs IEEEtran plus
+> microtype, multirow, cleveref, algorithmicx, caption, enumitem and xurl. The PDF is
+> not tracked in git; the published copy is on Zenodo.
 
 The paper is archived at
 [https://doi.org/10.5281/zenodo.22636670](https://doi.org/10.5281/zenodo.22636670)
