@@ -21,7 +21,7 @@ from turnshift.profile_manager import MessageRecord, ProfileManager
 from turnshift.utils.profile_store import ProfileStore
 from turnshift.validator import InputValidator
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 __all__ = [
     "TurnShiftEvaluator",

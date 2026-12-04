@@ -45,7 +45,7 @@ export function TsFooter() {
           <div>
             <h4 className="text-sm font-semibold mb-3">Licenses</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Code: MIT (v1.0.1)</li>
+              <li>Code: MIT (v1.1.0)</li>
               <li>Paper: CC BY 4.0</li>
               <li>UI template: MIT by ShadcnStore</li>
             </ul>

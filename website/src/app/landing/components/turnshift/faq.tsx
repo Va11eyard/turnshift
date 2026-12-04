@@ -22,7 +22,7 @@ const faqs = [
   {
     question: "What license is the project under?",
     answer:
-      "The code is MIT (v1.0.1). The paper is CC BY 4.0 on Zenodo. Third-party datasets and model weights keep their own terms, documented in the repository's THIRD_PARTY_NOTICES.md.",
+      "The code is MIT (v1.1.0). The paper is CC BY 4.0 on Zenodo. Third-party datasets and model weights keep their own terms, documented in the repository's THIRD_PARTY_NOTICES.md.",
   },
   {
     question: "How do I reproduce the results?",

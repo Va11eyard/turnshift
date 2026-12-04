@@ -137,7 +137,8 @@ See [`CITATION.cff`](CITATION.cff).
 
 - Paper (all versions): [https://doi.org/10.5281/zenodo.22636670](https://doi.org/10.5281/zenodo.22636670)
 - Code (all versions): [https://doi.org/10.5281/zenodo.22636274](https://doi.org/10.5281/zenodo.22636274)
-- Code (v1.0.1): [https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275)
+- Paper (version 2, December 2026): [https://doi.org/10.5281/zenodo.24818474](https://doi.org/10.5281/zenodo.24818474)
+- Code (v1.0.1, September 2026): [https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275)
 
 ```
 Mynzhassar, Dinmukhammed (2026). TurnShift: Sequential Detection of
