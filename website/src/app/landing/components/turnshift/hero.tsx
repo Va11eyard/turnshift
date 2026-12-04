@@ -14,7 +14,7 @@ import { DotPattern } from "@/components/dot-pattern"
 import { changeTurnOf, demoConversations, demoMeta } from "@/data/demo-traces"
 
 const REPO_URL = "https://github.com/Va11eyard/turnshift"
-const PAPER_URL = "https://doi.org/10.5281/zenodo.22636671"
+const PAPER_URL = "https://doi.org/10.5281/zenodo.22636670"
 
 // First detected stream from the paper's Blended Skill Talk scores (see /demo).
 const example = demoConversations[0]

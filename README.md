@@ -7,8 +7,8 @@ per-user embedding residuals.
 
 [![CI](https://github.com/Va11eyard/turnshift/actions/workflows/ci.yml/badge.svg)](https://github.com/Va11eyard/turnshift/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-Code: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636275.svg)](https://doi.org/10.5281/zenodo.22636275)
-Paper (preprint, not peer reviewed): [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636671.svg)](https://doi.org/10.5281/zenodo.22636671)
+Code: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636274.svg)](https://doi.org/10.5281/zenodo.22636274)
+Paper (preprint, not peer reviewed): [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22636670.svg)](https://doi.org/10.5281/zenodo.22636670)
 [![Citation](https://img.shields.io/badge/citation-CITATION.cff-blue)](CITATION.cff)
 
 TurnShift maintains a per-user embedding centroid (EMA) and a CUSUM statistic
@@ -135,13 +135,14 @@ turnshift version
 
 See [`CITATION.cff`](CITATION.cff).
 
-- Paper: [https://doi.org/10.5281/zenodo.22636671](https://doi.org/10.5281/zenodo.22636671)
+- Paper (all versions): [https://doi.org/10.5281/zenodo.22636670](https://doi.org/10.5281/zenodo.22636670)
+- Code (all versions): [https://doi.org/10.5281/zenodo.22636274](https://doi.org/10.5281/zenodo.22636274)
 - Code (v1.0.1): [https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275)
 
 ```
 Mynzhassar, Dinmukhammed (2026). TurnShift: Sequential Detection of
 Mid-Conversation Author Substitution via Behavioral User Profiling.
-https://doi.org/10.5281/zenodo.22636671
+https://doi.org/10.5281/zenodo.22636670
 ```
 
 ## License

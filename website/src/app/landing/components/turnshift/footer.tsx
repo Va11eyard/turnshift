@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator"
 import { Github } from "@/components/icons/brand-icons"
 
 const REPO_URL = "https://github.com/Va11eyard/turnshift"
-const PAPER_URL = "https://doi.org/10.5281/zenodo.22636671"
+const PAPER_URL = "https://doi.org/10.5281/zenodo.22636670"
 const TEMPLATE_URL =
   "https://github.com/shadcnstore/shadcn-dashboard-landing-template"
 
@@ -55,7 +55,7 @@ export function TsFooter() {
         <Separator className="my-8" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <p>© 2026 Dinmukhammed Mynzhassar. Cite via DOI 10.5281/zenodo.22636671.</p>
+          <p>© 2026 Dinmukhammed Mynzhassar. Cite via DOI 10.5281/zenodo.22636670.</p>
           <a
             className="flex items-center gap-1.5 hover:text-foreground"
             href={TEMPLATE_URL}

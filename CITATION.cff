@@ -16,16 +16,22 @@ authors:
     given-names: "Dinmukhammed"
 version: "1.0.1"
 date-released: "2026-09-07"
-doi: 10.5281/zenodo.22636275
+doi: 10.5281/zenodo.22636274
 license: MIT
 repository-code: "https://github.com/Va11eyard/turnshift"
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.22636274
+    description: Code and evaluation artifacts, all versions (resolves to the latest)
+  - type: doi
     value: 10.5281/zenodo.22636275
-    description: Code and evaluation artifacts (v1.0.1)
+    description: Code and evaluation artifacts, v1.0.1
+  - type: doi
+    value: 10.5281/zenodo.22636670
+    description: Paper, all versions (resolves to the latest)
   - type: doi
     value: 10.5281/zenodo.22636671
-    description: Paper (PDF and LaTeX source)
+    description: Paper, first version (September 2026)
 keywords:
   - anomaly detection
   - conversational AI
@@ -43,5 +49,5 @@ preferred-citation:
     TurnShift: Sequential Detection of Mid-Conversation Author Substitution
     via Behavioral User Profiling
   year: 2026
-  doi: 10.5281/zenodo.22636671
-  url: "https://doi.org/10.5281/zenodo.22636671"
+  doi: 10.5281/zenodo.22636670
+  url: "https://doi.org/10.5281/zenodo.22636670"

@@ -12,9 +12,10 @@
 > `tectonic turnshift.tex` before posting the arXiv version.
 
 The paper is archived at
-[https://doi.org/10.5281/zenodo.22636671](https://doi.org/10.5281/zenodo.22636671)
+[https://doi.org/10.5281/zenodo.22636670](https://doi.org/10.5281/zenodo.22636670)
 (PDF and LaTeX source). The v1.0.1 code and evaluation artifacts are archived at
-[https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275).
+[https://doi.org/10.5281/zenodo.22636275](https://doi.org/10.5281/zenodo.22636275)
+(all versions: [https://doi.org/10.5281/zenodo.22636274](https://doi.org/10.5281/zenodo.22636274)).
 See [`CITATION.cff`](../CITATION.cff) for citation metadata.
 
 The primary-table score export and its user-clustered bootstrap intervals are in

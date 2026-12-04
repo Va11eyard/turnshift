@@ -35,7 +35,7 @@ npm run lint
 
 ## Content policy
 
-- Every number on the site must appear in the paper (DOI 10.5281/zenodo.22636671) with the same qualifier.
+- Every number on the site must appear in the paper (DOI 10.5281/zenodo.22636670) with the same qualifier.
 - Do not write "detects account takeover" without "proxy". Do not describe the project as production-ready.
 - The experiments are proxies, not real account-takeover incidents. Say so wherever results are shown.
 - Do not add marketing claims that the paper does not support.

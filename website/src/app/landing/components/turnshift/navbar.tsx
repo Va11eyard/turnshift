@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Github } from "@/components/icons/brand-icons"
 import { ModeToggle } from "@/components/mode-toggle"
 
-const PAPER_URL = "https://doi.org/10.5281/zenodo.22636671"
+const PAPER_URL = "https://doi.org/10.5281/zenodo.22636670"
 const REPO_URL = "https://github.com/Va11eyard/turnshift"
 
 const navigationItems = [

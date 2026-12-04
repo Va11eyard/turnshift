@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card"
 
 const REPO_URL = "https://github.com/Va11eyard/turnshift"
-const PAPER_URL = "https://doi.org/10.5281/zenodo.22636671"
+const PAPER_URL = "https://doi.org/10.5281/zenodo.22636670"
 
 export function TsCta() {
   return (

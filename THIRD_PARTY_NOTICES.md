@@ -8,7 +8,7 @@ relicense of third-party data or model weights.
 
 - Code: MIT, Copyright (c) 2026 Dinmukhammed Mynzhassar.
 - Paper (`paper/turnshift.tex`, `paper/turnshift.pdf`): CC BY 4.0, as deposited on
-  Zenodo (DOI 10.5281/zenodo.22636671).
+  Zenodo (DOI 10.5281/zenodo.22636670).
 
 ## Datasets and derived files
 

@@ -10,7 +10,7 @@ import { changeTurnOf, demoConversations, demoMeta, type DemoConversation } from
 import { cn } from "@/lib/utils"
 
 const REPO_URL = "https://github.com/Va11eyard/turnshift"
-const PAPER_URL = "https://doi.org/10.5281/zenodo.22636671"
+const PAPER_URL = "https://doi.org/10.5281/zenodo.22636670"
 const STEP_MS = 900
 
 const withChange = demoConversations.filter((c) => c.kind !== "benign").length
